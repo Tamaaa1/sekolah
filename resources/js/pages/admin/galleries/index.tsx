@@ -198,7 +198,6 @@ export default function GalleryIndex({
             router.put(`/admin/galleries/${editingItem.id}`, formData, {
                 onSuccess: () => {
                     setIsModalOpen(false);
-                    toast.success('Album kegiatan berhasil diperbarui.');
                 },
                 onError: () => toast.error('Gagal memperbarui album.'),
                 onFinish: () => setProcessing(false),
@@ -207,7 +206,6 @@ export default function GalleryIndex({
             router.post('/admin/galleries', formData, {
                 onSuccess: () => {
                     setIsModalOpen(false);
-                    toast.success('Album kegiatan baru berhasil ditambahkan.');
                 },
                 onError: () => toast.error('Gagal menambahkan album kegiatan.'),
                 onFinish: () => setProcessing(false),
@@ -220,7 +218,6 @@ export default function GalleryIndex({
         router.delete(`/admin/galleries/${itemToDelete.id}`, {
             onSuccess: () => {
                 setItemToDelete(null);
-                toast.success('Album kegiatan berhasil dihapus.');
             },
             onError: () => toast.error('Gagal menghapus album.'),
         });
@@ -370,7 +367,7 @@ export default function GalleryIndex({
                                                             : 'bg-canvas-subtle text-ink-muted border border-sidebar-border'
                                                     }`}
                                                 >
-                                                    {item.is_active ? 'PUBLISHED' : 'DRAF'}
+                                                    {item.is_active ? 'DITERBITKAN' : 'DRAF'}
                                                 </span>
                                             </td>
                                             <td className="py-3.5 px-4 text-ink-muted whitespace-nowrap">
@@ -439,7 +436,7 @@ export default function GalleryIndex({
                                                     : 'bg-canvas-subtle text-ink-muted border border-sidebar-border'
                                             }`}
                                         >
-                                            {item.is_active ? 'PUBLISHED' : 'DRAF'}
+                                            {item.is_active ? 'DITERBITKAN' : 'DRAF'}
                                         </span>
                                     </div>
 

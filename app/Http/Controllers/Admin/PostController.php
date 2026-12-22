@@ -10,6 +10,7 @@ use App\Services\ActivityLogger;
 use App\Services\HtmlSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,13 +20,19 @@ class PostController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
-        $isContributor = $user?->hasRole('Contributor') ?? false;
+        abort_unless($user?->can('view posts'), 403, 'Anda tidak memiliki hak akses untuk melihat daftar konten.');
+
+        $isContributor = $user->hasRole('Contributor');
         $type = $request->query('type', 'post');
+        if ($isContributor && $type !== 'post') {
+            abort(403, 'Kontributor hanya berhak mengelola Berita & Artikel.');
+        }
+
         $status = $request->query('status');
 
         $baseQuery = Post::query()
             ->when($type, fn ($q) => $q->where('type', $type))
-            ->when($isContributor && $user, fn ($q) => $q->where('author_id', $user->id));
+            ->when($isContributor, fn ($q) => $q->where('author_id', $user->id));
 
         $query = (clone $baseQuery)
             ->when($status, fn ($q) => $q->where('status', $status))
@@ -36,6 +43,7 @@ class PostController extends Controller
         $counts = [
             'all' => (clone $baseQuery)->count(),
             'published' => (clone $baseQuery)->where('status', 'published')->count(),
+            'scheduled' => (clone $baseQuery)->where('status', 'scheduled')->count(),
             'pending_review' => (clone $baseQuery)->where('status', 'pending_review')->count(),
             'draft' => (clone $baseQuery)->where('status', 'draft')->count(),
         ];
@@ -53,8 +61,8 @@ class PostController extends Controller
         $user = $request->user();
         abort_unless($user?->can('edit posts'), 403, 'Anda tidak memiliki hak akses untuk membuka konten ini.');
 
-        if ($user && $user->hasRole('Contributor') && $post->author_id !== $user->id) {
-            abort(403, 'Kontributor hanya berhak membuka konten yang dibuat sendiri.');
+        if ($user->hasRole('Contributor') && ($post->author_id !== $user->id || $post->type !== 'post')) {
+            abort(403, 'Kontributor hanya berhak membuka artikel yang dibuat sendiri.');
         }
 
         return redirect()->route('admin.posts.edit', $post);
@@ -62,9 +70,14 @@ class PostController extends Controller
 
     public function create(Request $request): Response
     {
-        abort_unless($request->user()?->can('create posts'), 403, 'Anda tidak memiliki hak akses untuk membuat konten.');
+        $user = $request->user();
+        abort_unless($user?->can('create posts'), 403, 'Anda tidak memiliki hak akses untuk membuat konten.');
 
         $type = $request->query('type', 'post');
+        if ($user->hasRole('Contributor') && $type !== 'post') {
+            abort(403, 'Kontributor hanya berhak membuat Berita & Artikel.');
+        }
+
         $categories = Taxonomy::where('type', 'category')->get();
         $tags = Taxonomy::where('type', 'tag')->get();
 
@@ -78,7 +91,8 @@ class PostController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        abort_unless($request->user()?->can('create posts'), 403, 'Anda tidak memiliki hak akses untuk membuat konten.');
+        $user = $request->user();
+        abort_unless($user?->can('create posts'), 403, 'Anda tidak memiliki hak akses untuk membuat konten.');
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -87,8 +101,8 @@ class PostController extends Controller
             'content' => 'nullable',
             'type' => 'required|in:post,page,announcement',
             'status' => 'required|in:draft,pending_review,scheduled,published',
-            'featured_image' => ['nullable', 'string', 'max:500', new SafeUrl],
-            'file_attachment' => ['nullable', 'string', 'max:500', new SafeUrl],
+            'featured_image' => ['nullable', 'string', 'max:255', new SafeUrl],
+            'file_attachment' => ['nullable', 'string', 'max:255', new SafeUrl],
             'is_pinned' => 'boolean',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:500',
@@ -97,25 +111,22 @@ class PostController extends Controller
             'category_ids.*' => 'exists:taxonomies,id',
         ]);
 
-        $user = $request->user();
+        if ($user->hasRole('Contributor')) {
+            if (($validated['type'] ?? '') !== 'post') {
+                abort(403, 'Kontributor hanya berhak membuat Berita & Artikel.');
+            }
+            $validated['is_pinned'] = false;
+            if (in_array($validated['status'], ['published', 'scheduled'], true)) {
+                $validated['status'] = 'pending_review';
+            }
+        }
 
         if (($validated['type'] ?? '') !== 'post') {
             $validated['is_pinned'] = false;
         }
 
-        if ($user && $user->hasRole('Contributor') && in_array($validated['status'], ['published', 'scheduled'], true)) {
-            $validated['status'] = 'pending_review';
-        }
-
-        $validated['author_id'] = $user ? $user->id : 1;
-        $validated['slug'] = ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['title']);
-
-        $originalSlug = $validated['slug'];
-        $count = 1;
-        while (Post::where('slug', $validated['slug'])->exists()) {
-            $validated['slug'] = "{$originalSlug}-{$count}";
-            $count++;
-        }
+        $validated['author_id'] = $user->id;
+        $validated['slug'] = $this->generateUniqueSlug(! empty($validated['slug']) ? $validated['slug'] : $validated['title']);
 
         if (in_array($validated['status'], ['published', 'scheduled'], true) && empty($validated['published_at'])) {
             $validated['published_at'] = now();
@@ -127,6 +138,10 @@ class PostController extends Controller
 
         if (! empty($validated['category_ids'])) {
             $post->taxonomies()->sync($validated['category_ids']);
+        }
+
+        if ($post->type === 'page') {
+            Cache::forget('school_menu_header_primary');
         }
 
         $module = match ($post->type) {
@@ -145,8 +160,8 @@ class PostController extends Controller
         $user = request()->user();
         abort_unless($user?->can('edit posts'), 403, 'Anda tidak memiliki hak akses untuk menyunting konten.');
 
-        if ($user && $user->hasRole('Contributor') && $post->author_id !== $user->id) {
-            abort(403, 'Kontributor hanya berhak menyunting konten yang dibuat sendiri.');
+        if ($user->hasRole('Contributor') && ($post->author_id !== $user->id || $post->type !== 'post')) {
+            abort(403, 'Kontributor hanya berhak menyunting artikel yang dibuat sendiri.');
         }
 
         $post->load(['categories', 'tags']);
@@ -166,8 +181,8 @@ class PostController extends Controller
         $user = $request->user();
         abort_unless($user?->can('edit posts'), 403, 'Anda tidak memiliki hak akses untuk menyunting konten.');
 
-        if ($user && $user->hasRole('Contributor') && $post->author_id !== $user->id) {
-            abort(403, 'Kontributor hanya berhak menyunting konten yang dibuat sendiri.');
+        if ($user->hasRole('Contributor') && ($post->author_id !== $user->id || $post->type !== 'post')) {
+            abort(403, 'Kontributor hanya berhak menyunting artikel yang dibuat sendiri.');
         }
 
         $validated = $request->validate([
@@ -177,8 +192,8 @@ class PostController extends Controller
             'content' => 'nullable',
             'type' => 'required|in:post,page,announcement',
             'status' => 'required|in:draft,pending_review,scheduled,published',
-            'featured_image' => ['nullable', 'string', 'max:500', new SafeUrl],
-            'file_attachment' => ['nullable', 'string', 'max:500', new SafeUrl],
+            'featured_image' => ['nullable', 'string', 'max:255', new SafeUrl],
+            'file_attachment' => ['nullable', 'string', 'max:255', new SafeUrl],
             'is_pinned' => 'boolean',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:500',
@@ -187,13 +202,21 @@ class PostController extends Controller
             'category_ids.*' => 'exists:taxonomies,id',
         ]);
 
+        if ($user->hasRole('Contributor')) {
+            if (($validated['type'] ?? $post->type) !== 'post') {
+                abort(403, 'Kontributor hanya berhak mengelola Berita & Artikel.');
+            }
+            $validated['is_pinned'] = false;
+            if (in_array($validated['status'], ['published', 'scheduled'], true)) {
+                $validated['status'] = 'pending_review';
+            }
+        }
+
         if (($validated['type'] ?? $post->type) !== 'post') {
             $validated['is_pinned'] = false;
         }
 
-        if ($user && $user->hasRole('Contributor') && in_array($validated['status'], ['published', 'scheduled'], true)) {
-            $validated['status'] = 'pending_review';
-        }
+        $validated['slug'] = $this->generateUniqueSlug($validated['slug'], $post->id);
 
         if (in_array($validated['status'], ['published', 'scheduled'], true) && empty($validated['published_at'])) {
             $validated['published_at'] = $post->published_at ?? now();
@@ -201,10 +224,15 @@ class PostController extends Controller
 
         $validated['content'] = $this->normalizeAndSanitizeContent($validated['content'] ?? null);
 
+        $wasPage = $post->type === 'page';
         $post->update($validated);
 
         if (isset($validated['category_ids'])) {
             $post->taxonomies()->sync($validated['category_ids']);
+        }
+
+        if ($wasPage || ($validated['type'] ?? null) === 'page') {
+            Cache::forget('school_menu_header_primary');
         }
 
         $module = match ($post->type) {
@@ -220,7 +248,12 @@ class PostController extends Controller
 
     public function destroy(Post $post): RedirectResponse
     {
-        abort_unless(request()->user()?->can('delete posts'), 403, 'Anda tidak memiliki hak akses untuk menghapus konten.');
+        $user = request()->user();
+        abort_unless($user?->can('delete posts'), 403, 'Anda tidak memiliki hak akses untuk menghapus konten.');
+
+        if ($user->hasRole('Contributor') && ($post->author_id !== $user->id || $post->type !== 'post')) {
+            abort(403, 'Kontributor hanya berhak menghapus artikel yang dibuat sendiri.');
+        }
 
         $type = $post->type;
         $title = $post->title;
@@ -232,10 +265,32 @@ class PostController extends Controller
 
         $post->delete();
 
+        if ($type === 'page') {
+            Cache::forget('school_menu_header_primary');
+        }
+
         ActivityLogger::log('delete', $module, "Menghapus {$module}: '{$title}'");
 
         return redirect()->route('admin.posts.index', ['type' => $type])
             ->with('success', 'Konten berhasil dihapus.');
+    }
+
+    protected function generateUniqueSlug(string $source, ?int $ignoreId = null): string
+    {
+        $baseSlug = Str::slug($source) ?: 'konten';
+        $slug = $baseSlug;
+        $counter = 1;
+
+        while (
+            Post::where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
     }
 
     /**

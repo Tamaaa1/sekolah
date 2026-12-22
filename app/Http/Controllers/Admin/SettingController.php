@@ -44,7 +44,7 @@ class SettingController extends Controller
             'ppdb_is_open' => 'boolean',
             'ppdb_year' => 'nullable|string|max:50',
             'ppdb_portal_url' => ['nullable', 'string', 'max:255', new SafeUrl],
-            'ppdb_brochure_url' => ['nullable', 'string', 'max:500', new SafeUrl],
+            'ppdb_brochure_url' => ['nullable', 'string', 'max:255', new SafeUrl],
             'hero_banner_caption' => 'nullable|string|max:255',
             'remove_hero_banner' => 'nullable|boolean',
             'remove_ppdb_brochure' => 'nullable|boolean',
@@ -158,9 +158,30 @@ class SettingController extends Controller
         }
 
         $parsedPath = parse_url($fileUrl, PHP_URL_PATH) ?: $fileUrl;
-        $relativePath = preg_replace('#^/storage/#', '', $parsedPath);
+        $normalized = str_replace('\\', '/', trim($parsedPath));
+        $relativePath = ltrim((string) preg_replace('#^/storage/#', '', $normalized), '/');
 
-        if ($relativePath && Storage::disk('public')->exists($relativePath)) {
+        if ($relativePath === '' || str_contains($relativePath, '..')) {
+            return;
+        }
+
+        $segments = explode('/', $relativePath);
+        foreach ($segments as $segment) {
+            if ($segment === '' || str_starts_with($segment, '.')) {
+                return;
+            }
+        }
+
+        $allowedPrefixes = ['uploads/banners/', 'uploads/brochures/'];
+        $isAllowed = false;
+        foreach ($allowedPrefixes as $prefix) {
+            if (str_starts_with($relativePath, $prefix)) {
+                $isAllowed = true;
+                break;
+            }
+        }
+
+        if ($isAllowed && Storage::disk('public')->exists($relativePath)) {
             Storage::disk('public')->delete($relativePath);
         }
     }

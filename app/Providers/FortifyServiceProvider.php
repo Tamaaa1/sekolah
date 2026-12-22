@@ -50,7 +50,7 @@ class FortifyServiceProvider extends ServiceProvider
             ]);
 
             // Verifikasi Google reCAPTCHA v3 pada Login
-            if ($request->has('recaptcha_token') && ! app()->environment('testing')) {
+            if (! app()->environment('testing') && ! empty(config('services.recaptcha.secret_key'))) {
                 $recaptcha = app(\App\Services\RecaptchaService::class);
                 if (! $recaptcha->verify($request->input('recaptcha_token'), 'login', $request->ip())) {
                     throw \Illuminate\Validation\ValidationException::withMessages([

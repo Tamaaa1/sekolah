@@ -143,7 +143,6 @@ export default function UserIndex({
             router.put(`/admin/users/${editingUser.id}`, formData, {
                 onSuccess: () => {
                     setIsFormOpen(false);
-                    toast.success('Akun pengguna berhasil diperbarui.');
                 },
                 onError: (errors: any) => {
                     setFormErrors(errors);
@@ -155,7 +154,6 @@ export default function UserIndex({
             router.post('/admin/users', formData, {
                 onSuccess: () => {
                     setIsFormOpen(false);
-                    toast.success('Akun pengguna baru berhasil dibuat.');
                 },
                 onError: (errors: any) => {
                     setFormErrors(errors);
@@ -172,7 +170,6 @@ export default function UserIndex({
         router.delete(`/admin/users/${userToDelete.id}`, {
             onSuccess: () => {
                 setUserToDelete(null);
-                toast.success('Akun pengguna berhasil dihapus.');
             },
             onError: (errors: any) => {
                 setUserToDelete(null);

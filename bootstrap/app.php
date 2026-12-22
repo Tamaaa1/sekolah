@@ -19,10 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
-        if (env('APP_ENV') === 'testing') {
+        if (app()->runningUnitTests()) {
             $middleware->validateCsrfTokens(except: ['*']);
         }
 
@@ -54,15 +53,17 @@ return Application::configure(basePath: dirname(__DIR__))
 
             if (in_array($status, [403, 404, 500, 503])) {
                 $primaryMenu = null;
+                $settings = [];
                 try {
                     $primaryMenu = Menu::getByLocation('header_primary');
+                    $settings = Setting::allGrouped();
                 } catch (\Throwable $e) {
                     // ignore if database not accessible or in early boot
                 }
 
                 return Inertia::render('error', [
                     'status' => $status,
-                    'settings' => Setting::allGrouped(),
+                    'settings' => $settings,
                     'primaryMenu' => $primaryMenu,
                 ])->toResponse($request)->setStatusCode($status);
             }

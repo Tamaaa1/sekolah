@@ -16,7 +16,11 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 
-export default function DeleteUser() {
+export default function DeleteUser({
+    canDeleteAccount = true,
+}: {
+    canDeleteAccount?: boolean;
+}) {
     const passwordInput = useRef<HTMLInputElement>(null);
 
     return (
@@ -30,10 +34,21 @@ export default function DeleteUser() {
                 <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
                     <p className="font-medium">Peringatan</p>
                     <p className="text-sm">
-                        Harap berhati-hati, tindakan ini tidak dapat dibatalkan.
+                        {canDeleteAccount
+                            ? 'Harap berhati-hati, tindakan ini tidak dapat dibatalkan.'
+                            : 'Akun ini adalah satu-satunya Super Admin aktif sehingga tidak dapat dihapus sendiri agar sistem tidak terkunci.'}
                     </p>
                 </div>
 
+                {!canDeleteAccount ? (
+                    <Button
+                        variant="destructive"
+                        disabled
+                        data-test="delete-user-button"
+                    >
+                        Hapus Akun
+                    </Button>
+                ) : (
                 <Dialog>
                     <DialogTrigger asChild>
                         <Button
@@ -113,6 +128,7 @@ export default function DeleteUser() {
                         </Form>
                     </DialogContent>
                 </Dialog>
+                )}
             </div>
         </div>
     );

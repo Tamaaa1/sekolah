@@ -68,6 +68,15 @@ class RecaptchaService
                 return false;
             }
 
+            if ($expectedAction !== '' && $action !== $expectedAction) {
+                Log::warning('[reCAPTCHA v3] Action token tidak cocok dengan konteks permintaan', [
+                    'expected_action' => $expectedAction,
+                    'actual_action' => $action,
+                    'ip' => $ip,
+                ]);
+                return false;
+            }
+
             $minScore = (float) config('services.recaptcha.minimum_score', 0.5);
             if ($score < $minScore) {
                 Log::warning('[reCAPTCHA v3] Skor reputasi berada di bawah ambang batas (terindikasi bot)', [
@@ -82,8 +91,12 @@ class RecaptchaService
             return true;
         } catch (\Throwable $e) {
             Log::error('[reCAPTCHA v3] Terjadi galat saat memvalidasi ke Google: ' . $e->getMessage());
-            // Jika koneksi ke server Google timeout/gagal, izinkan dengan peringatan di log agar user sah tidak terkunci
-            return true;
+
+            if (app()->isLocal()) {
+                return true;
+            }
+
+            return false;
         }
     }
 }

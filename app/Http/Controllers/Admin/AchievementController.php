@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Achievement;
+use App\Rules\SafeUrl;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,7 +51,7 @@ class AchievementController extends Controller
             'level' => ['required', 'in:kabupaten,provinsi,nasional,internasional'],
             'rank' => ['required', 'string', 'max:50'],
             'year' => ['required', 'integer', 'min:2000', 'max:' . (date('Y') + 1)],
-            'image' => ['nullable', 'string', 'max:500'],
+            'image' => ['nullable', 'string', 'max:255', new SafeUrl],
             'description' => ['nullable', 'string'],
         ]);
 
@@ -69,7 +70,7 @@ class AchievementController extends Controller
             'level' => ['required', 'in:kabupaten,provinsi,nasional,internasional'],
             'rank' => ['required', 'string', 'max:50'],
             'year' => ['required', 'integer', 'min:2000', 'max:' . (date('Y') + 1)],
-            'image' => ['nullable', 'string', 'max:500'],
+            'image' => ['nullable', 'string', 'max:255', new SafeUrl],
             'description' => ['nullable', 'string'],
         ]);
 

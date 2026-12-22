@@ -39,8 +39,8 @@
         <link rel="icon" href="/images/logo.png" type="image/png">
         <link rel="apple-touch-icon" href="/images/logo.png">
 
-        {{-- Google reCAPTCHA v3 (Universal Anti-Spam Guard) --}}
-        @if(config('services.recaptcha.site_key'))
+        {{-- Google reCAPTCHA v3 (Hanya dimuat di rute publik & login, bukan di panel admin) --}}
+        @if(config('services.recaptcha.site_key') && !request()->is('admin', 'admin/*', 'settings', 'settings/*', 'user/*'))
             <script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}" async defer></script>
         @endif
 

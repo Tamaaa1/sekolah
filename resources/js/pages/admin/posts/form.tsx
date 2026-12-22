@@ -98,18 +98,12 @@ export default function PostForm({
         e.preventDefault();
         if (isEdit) {
             updatePost(`/admin/posts/${post.id}`, {
-                onSuccess: () => {
-                    toast.success(`${typeTitle} berhasil diperbarui.`);
-                },
                 onError: () => {
                     toast.error(`Gagal menyimpan perubahan ${typeTitle.toLowerCase()}.`);
                 },
             });
         } else {
             submitPost('/admin/posts', {
-                onSuccess: () => {
-                    toast.success(`${typeTitle} baru berhasil dibuat.`);
-                },
                 onError: () => {
                     toast.error(`Gagal menerbitkan ${typeTitle.toLowerCase()}.`);
                 },
@@ -157,7 +151,9 @@ export default function PostForm({
                                 {isEdit ? `Sunting ${typeTitle}` : `Buat ${typeTitle} Baru`}
                             </h1>
                             <span className="text-[11px] font-mono text-ink-muted">
-                                {data.slug ? `URL: /${data.slug}` : 'URL otomatis terbuat dari judul'}
+                                {data.slug
+                                    ? `URL: ${data.type === 'page' ? `/${data.slug}` : `/berita/${data.slug}`}`
+                                    : 'URL otomatis terbuat dari judul'}
                             </span>
                         </div>
                     </div>
@@ -165,7 +161,7 @@ export default function PostForm({
                     <div className="flex items-center gap-2">
                         {isEdit && (
                             <a
-                                href={`/${post.slug}`}
+                                href={post.type === 'page' ? `/${post.slug}` : `/berita/${post.slug}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="px-3 py-1.5 rounded border border-sidebar-border bg-white hover:bg-canvas-subtle text-xs font-semibold inline-flex items-center gap-1 text-ink"
@@ -192,8 +188,13 @@ export default function PostForm({
                     <div className="flex-1 w-full bg-white rounded border border-sidebar-border p-6 sm:p-10 shadow-xs space-y-6">
                         {/* Title Input */}
                         <div>
+                            <label htmlFor="post-title" className="sr-only">
+                                Judul {typeTitle}
+                            </label>
                             <input
+                                id="post-title"
                                 type="text"
+                                aria-label={`Judul ${typeTitle}`}
                                 placeholder={`Ketik judul ${typeTitle.toLowerCase()} di sini...`}
                                 value={data.title}
                                 onChange={(e) => setData('title', e.target.value)}

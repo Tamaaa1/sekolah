@@ -1,6 +1,5 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
-import { toast } from 'sonner';
 import ScrollToTop from '@/components/scroll-to-top';
 import ThemeToggle from '@/components/theme-toggle';
 import PublicPageSkeleton, { resolvePageTypeFromUrl, type PublicPageType } from '@/components/public-page-skeleton';
@@ -79,15 +78,6 @@ export default function PublicLayout({
         if (!children || children.length === 0) return false;
         return children.some((child) => isItemActive(child.url));
     };
-
-    useEffect(() => {
-        if (flash?.error) {
-            toast.error(flash.error);
-        }
-        if (flash?.success) {
-            toast.success(flash.success);
-        }
-    }, [flash]);
 
     // Handle universal skeleton loading state during public portal page navigation
     useEffect(() => {

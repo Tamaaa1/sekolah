@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Facility;
+use App\Rules\SafeUrl;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,7 +78,7 @@ class FacilityController extends Controller
             'slug' => ['nullable', 'string', 'max:255', 'unique:facilities,slug'],
             'category' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string'],
-            'image' => ['nullable', 'string', 'max:1000'],
+            'image' => ['nullable', 'string', 'max:255', new SafeUrl],
             'capacity' => ['nullable', 'string', 'max:100'],
             'location' => ['nullable', 'string', 'max:150'],
             'features' => ['nullable', 'array'],
@@ -113,7 +114,7 @@ class FacilityController extends Controller
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('facilities')->ignore($facility->id)],
             'category' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string'],
-            'image' => ['nullable', 'string', 'max:1000'],
+            'image' => ['nullable', 'string', 'max:255', new SafeUrl],
             'capacity' => ['nullable', 'string', 'max:100'],
             'location' => ['nullable', 'string', 'max:150'],
             'features' => ['nullable', 'array'],
@@ -122,7 +123,14 @@ class FacilityController extends Controller
         ]);
 
         if (empty($validated['slug'])) {
-            $validated['slug'] = Str::slug($validated['name']);
+            $baseSlug = Str::slug($validated['name']) ?: 'fasilitas';
+            $slug = $baseSlug;
+            $counter = 1;
+            while (Facility::where('slug', $slug)->where('id', '!=', $facility->id)->exists()) {
+                $slug = "{$baseSlug}-{$counter}";
+                $counter++;
+            }
+            $validated['slug'] = $slug;
         }
 
         $facility->update($validated);

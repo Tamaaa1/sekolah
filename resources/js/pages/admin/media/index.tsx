@@ -72,9 +72,6 @@ export default function MediaIndex({ media, filters }: MediaPageProps) {
         formData.append('file', file);
 
         router.post('/admin/media', formData, {
-            onSuccess: () => {
-                toast.success('Berkas berhasil diunggah ke Pustaka Media.');
-            },
             onError: (errors) => {
                 const errorMsg = Object.values(errors).flat().join(', ');
                 toast.error(errorMsg || 'Gagal mengunggah berkas. Pastikan ukuran di bawah 5MB dan format sesuai (JPG, PNG, WEBP, PDF).');
@@ -94,7 +91,6 @@ export default function MediaIndex({ media, filters }: MediaPageProps) {
         router.delete(`/admin/media/${deleteModal.item.id}`, {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success(`Berkas "${deleteModal.item?.name}" berhasil dihapus.`);
                 setDeleteModal({ open: false, item: null, loading: false });
             },
             onError: () => {

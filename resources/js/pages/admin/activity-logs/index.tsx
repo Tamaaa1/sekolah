@@ -125,7 +125,6 @@ export default function ActivityLogIndex({
         router.delete('/admin/activity-logs', {
             data: { period: clearModal.period },
             onSuccess: () => {
-                toast.success('Pembersihan catatan log berhasil dilakukan.');
                 setClearModal({ open: false, period: 'older_than_30_days', loading: false });
             },
             onError: () => {

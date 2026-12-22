@@ -120,9 +120,6 @@ export default function SettingsIndex({ settings = {} }: Props) {
             },
             {
                 forceFormData: true,
-                onSuccess: () => {
-                    toast.success('Pengaturan sekolah dan brosur PPDB berhasil disimpan.');
-                },
                 onError: (errors) => {
                     const msg = Object.values(errors).flat().join(', ');
                     toast.error(msg || 'Gagal menyimpan pengaturan sekolah. Silakan periksa formulir.');
@@ -144,7 +141,7 @@ export default function SettingsIndex({ settings = {} }: Props) {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sidebar-border pb-4">
                     <div>
                         <h1 className="text-2xl font-serif font-bold text-ink">
-                            Global School Customizer
+                            Pengaturan Identitas Sekolah
                         </h1>
                         <p className="text-xs text-ink-muted mt-0.5">
                             Pengaturan profil, kontak resmi, slot foto hero beranda, dan status PPDB yang tampil di portal sekolah.

@@ -44,7 +44,7 @@ export function UserMenuContent({ user }: Props) {
                         onClick={cleanup}
                     >
                         <Cog6ToothIcon className="mr-2 h-4 w-4" />
-                        Settings
+                        Pengaturan
                     </Link>
                 </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -58,7 +58,7 @@ export function UserMenuContent({ user }: Props) {
                     data-test="logout-button"
                 >
                     <ArrowRightStartOnRectangleIcon className="mr-2 h-4 w-4" />
-                    Log out
+                    Keluar
                 </Link>
             </DropdownMenuItem>
         </>

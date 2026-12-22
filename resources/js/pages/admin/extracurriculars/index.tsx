@@ -121,7 +121,6 @@ export default function ExtracurricularIndex({
             router.put(`/admin/extracurriculars/${editingItem.id}`, form, {
                 onSuccess: () => {
                     setIsModalOpen(false);
-                    toast.success(`Ekstrakurikuler "${form.name}" berhasil diperbarui.`);
                 },
                 onError: () => {
                     toast.error('Gagal memperbarui data ekstrakurikuler. Periksa kembali formulir.');
@@ -131,7 +130,6 @@ export default function ExtracurricularIndex({
             router.post('/admin/extracurriculars', form, {
                 onSuccess: () => {
                     setIsModalOpen(false);
-                    toast.success(`Ekstrakurikuler "${form.name}" berhasil ditambahkan.`);
                 },
                 onError: () => {
                     toast.error('Gagal menambahkan ekstrakurikuler. Periksa kembali formulir.');
@@ -149,7 +147,6 @@ export default function ExtracurricularIndex({
         setDeleteModal((prev) => ({ ...prev, loading: true }));
         router.delete(`/admin/extracurriculars/${deleteModal.item.id}`, {
             onSuccess: () => {
-                toast.success(`Ekstrakurikuler "${deleteModal.item?.name}" berhasil dihapus.`);
                 setDeleteModal({ open: false, item: null, loading: false });
             },
             onError: () => {

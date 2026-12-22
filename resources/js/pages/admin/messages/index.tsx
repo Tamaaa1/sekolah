@@ -105,11 +105,6 @@ export default function MessageIndex({
     const handleToggleRead = (msg: ContactMessageItem) => {
         router.patch(`/admin/messages/${msg.id}/read`, {}, {
             preserveScroll: true,
-            onSuccess: () => {
-                toast.success(
-                    msg.is_read ? 'Pesan ditandai belum dibaca.' : 'Pesan ditandai sudah dibaca.'
-                );
-            },
         });
     };
 
@@ -121,7 +116,6 @@ export default function MessageIndex({
                 if (readingMessage?.id === itemToDelete.id) {
                     setReadingMessage(null);
                 }
-                toast.success('Pesan kontak berhasil dihapus.');
             },
             onError: () => toast.error('Gagal menghapus pesan.'),
         });

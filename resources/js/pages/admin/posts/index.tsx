@@ -49,9 +49,25 @@ type Props = {
     counts: {
         all: number;
         published: number;
+        scheduled?: number;
         pending_review: number;
         draft: number;
     };
+};
+
+const statusLabel = (status: string) => {
+    switch (status) {
+        case 'published':
+            return 'Diterbitkan';
+        case 'scheduled':
+            return 'Terjadwal';
+        case 'pending_review':
+            return 'Menunggu Review';
+        case 'draft':
+            return 'Draf';
+        default:
+            return status.replace('_', ' ');
+    }
 };
 
 export default function PostsIndex({
@@ -83,7 +99,6 @@ export default function PostsIndex({
         setDeleteModal((prev) => ({ ...prev, loading: true }));
         router.delete(`/admin/posts/${deleteModal.id}`, {
             onSuccess: () => {
-                toast.success(`${typeLabel} "${deleteModal.title}" berhasil dihapus.`);
                 setDeleteModal({ open: false, id: null, title: '', loading: false });
             },
             onError: () => {
@@ -139,6 +154,7 @@ export default function PostsIndex({
                     {[
                         { key: '', label: `Semua (${counts.all})` },
                         { key: 'published', label: `Diterbitkan (${counts.published})` },
+                        { key: 'scheduled', label: `Terjadwal (${counts.scheduled ?? 0})` },
                         { key: 'pending_review', label: `Menunggu Review (${counts.pending_review})` },
                         { key: 'draft', label: `Draf (${counts.draft})` },
                     ].map((tab) => (
@@ -163,7 +179,13 @@ export default function PostsIndex({
                         <table className="w-full text-left text-xs">
                             <thead className="bg-canvas-subtle/50 text-ink-muted border-b border-sidebar-border uppercase tracking-wider font-semibold">
                                 <tr>
-                                    <th className="py-3 px-4 text-left">Judul Artikel</th>
+                                    <th className="py-3 px-4 text-left">
+                                        {currentType === 'page'
+                                            ? 'Judul Halaman'
+                                            : currentType === 'announcement'
+                                            ? 'Judul Pengumuman'
+                                            : 'Judul Artikel'}
+                                    </th>
                                     <th className="py-3 px-4 text-left w-48 whitespace-nowrap">Kategori</th>
                                     <th className="py-3 px-4 text-center w-36 whitespace-nowrap">Status</th>
                                     <th className="py-3 px-4 text-left w-36 whitespace-nowrap">Tanggal Rilis</th>
@@ -210,7 +232,7 @@ export default function PostsIndex({
                                                             : 'bg-canvas-subtle text-ink-muted border border-sidebar-border'
                                                     }`}
                                                 >
-                                                    {post.status.replace('_', ' ')}
+                                                    {statusLabel(post.status)}
                                                 </span>
                                             </td>
                                             <td className="py-3.5 px-4 text-ink-muted whitespace-nowrap">

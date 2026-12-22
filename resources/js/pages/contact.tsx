@@ -1,6 +1,6 @@
-import { useState, FormEvent } from 'react';
+import { useEffect, useState, FormEvent } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { executeRecaptcha } from '@/lib/recaptcha';
+import { ensureRecaptchaLoaded, executeRecaptcha } from '@/lib/recaptcha';
 import PublicLayout from '@/layouts/public-layout';
 import SeoHead from '@/components/seo-head';
 import { toast } from 'sonner';
@@ -50,6 +50,10 @@ export default function Contact({ settings, primaryMenu, formToken }: ContactPro
     const page = usePage<{ errors: Record<string, string>; recaptchaSiteKey?: string }>();
     const errors = page.props.errors || {};
 
+    useEffect(() => {
+        void ensureRecaptchaLoaded(page.props.recaptchaSiteKey);
+    }, [page.props.recaptchaSiteKey]);
+
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
 
@@ -88,7 +92,6 @@ export default function Contact({ settings, primaryMenu, formToken }: ContactPro
                         message: '',
                         honeypot: '',
                     });
-                    toast.success('Pesan Anda berhasil terkirim. Tim Humas kami akan segera menghubungi Anda.');
                 },
                 onError: () => {
                     toast.error('Mohon periksa kembali isian formulir Anda.');

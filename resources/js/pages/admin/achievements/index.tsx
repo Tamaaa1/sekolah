@@ -132,7 +132,6 @@ export default function AchievementIndex({
             router.put(`/admin/achievements/${editingItem.id}`, form, {
                 onSuccess: () => {
                     setIsModalOpen(false);
-                    toast.success(`Prestasi "${form.title}" berhasil diperbarui.`);
                 },
                 onError: () => {
                     toast.error('Gagal memperbarui catatan prestasi. Periksa isian formulir.');
@@ -142,7 +141,6 @@ export default function AchievementIndex({
             router.post('/admin/achievements', form, {
                 onSuccess: () => {
                     setIsModalOpen(false);
-                    toast.success(`Prestasi "${form.title}" berhasil ditambahkan.`);
                 },
                 onError: () => {
                     toast.error('Gagal menambahkan catatan prestasi. Periksa isian formulir.');
@@ -160,7 +158,6 @@ export default function AchievementIndex({
         setDeleteModal((prev) => ({ ...prev, loading: true }));
         router.delete(`/admin/achievements/${deleteModal.item.id}`, {
             onSuccess: () => {
-                toast.success(`Catatan prestasi "${deleteModal.item?.title}" berhasil dihapus.`);
                 setDeleteModal({ open: false, item: null, loading: false });
             },
             onError: () => {
@@ -181,7 +178,7 @@ export default function AchievementIndex({
                             Prestasi & Penghargaan Siswa
                         </h1>
                         <p className="text-xs text-[#5A626A] mt-1 font-sans">
-                            Dokumentasi rekam jejak juara siswa SMPN 1 dalam kompetisi akademik dan non-akademik ({achievements.total} prestasi terdata).
+                            Dokumentasi rekam jejak juara siswa SMP Negeri 5 Sambas dalam kompetisi akademik dan non-akademik ({achievements.total} prestasi terdata).
                         </p>
                     </div>
 

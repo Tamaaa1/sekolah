@@ -108,7 +108,6 @@ export default function AgendaIndex({ agendas, filters }: AgendaPageProps) {
             router.put(`/admin/agendas/${editingItem.id}`, form, {
                 onSuccess: () => {
                     setIsModalOpen(false);
-                    toast.success(`Agenda "${form.title}" berhasil diperbarui.`);
                 },
                 onError: () => {
                     toast.error('Gagal memperbarui agenda. Periksa kembali isian formulir.');
@@ -118,7 +117,6 @@ export default function AgendaIndex({ agendas, filters }: AgendaPageProps) {
             router.post('/admin/agendas', form, {
                 onSuccess: () => {
                     setIsModalOpen(false);
-                    toast.success(`Agenda "${form.title}" berhasil ditambahkan.`);
                 },
                 onError: () => {
                     toast.error('Gagal menambahkan agenda. Periksa kembali isian formulir.');
@@ -136,7 +134,6 @@ export default function AgendaIndex({ agendas, filters }: AgendaPageProps) {
         setDeleteModal((prev) => ({ ...prev, loading: true }));
         router.delete(`/admin/agendas/${deleteModal.item.id}`, {
             onSuccess: () => {
-                toast.success(`Agenda "${deleteModal.item?.title}" berhasil dihapus.`);
                 setDeleteModal({ open: false, item: null, loading: false });
             },
             onError: () => {
@@ -428,7 +425,7 @@ export default function AgendaIndex({ agendas, filters }: AgendaPageProps) {
                             <Input
                                 value={form.location}
                                 onChange={(e) => setForm({ ...form, location: e.target.value })}
-                                placeholder="Contoh: Aula Utama & Lapangan SMPN 1"
+                                placeholder="Contoh: Aula Utama & Lapangan SMP Negeri 5 Sambas"
                                 className="mt-1 text-xs border-[#D8D2C6]"
                             />
                         </div>

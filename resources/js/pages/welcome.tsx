@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { toast } from 'sonner';
-import { executeRecaptcha } from '@/lib/recaptcha';
+import { ensureRecaptchaLoaded, executeRecaptcha } from '@/lib/recaptcha';
 import PublicLayout from '@/layouts/public-layout';
 import SeoHead from '@/components/seo-head';
 import ScrollStack, { ScrollStackItem } from '@/components/ui/scroll-stack';
@@ -111,6 +111,10 @@ export default function Welcome({
     const page = usePage<{ errors: Record<string, string>; recaptchaSiteKey?: string }>();
     const errors = page.props.errors || {};
 
+    useEffect(() => {
+        void ensureRecaptchaLoaded(page.props.recaptchaSiteKey);
+    }, [page.props.recaptchaSiteKey]);
+
     const handleContactSubmit = async (e: FormEvent) => {
         e.preventDefault();
 
@@ -145,7 +149,6 @@ export default function Welcome({
                 onSuccess: () => {
                     setSentSuccess(true);
                     setContactMessage('');
-                    toast.success('Saran dan aspirasi Anda berhasil dikirimkan secara aman & rahasia.');
                 },
                 onError: () => {
                     toast.error('Mohon periksa kembali isian saran Anda.');

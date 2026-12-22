@@ -75,6 +75,18 @@ export function MediaPickerModal({
         }
     }, [isOpen]);
 
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                event.stopPropagation();
+                setIsOpen(false);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown, true);
+        return () => window.removeEventListener('keydown', handleKeyDown, true);
+    }, [isOpen]);
+
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
         fetchMedia(search);
@@ -197,7 +209,13 @@ export function MediaPickerModal({
                     </Button>
                 )}
             </DialogTrigger>
-            <DialogContent className="max-w-4xl max-h-[85vh] flex flex-col p-6 bg-white border border-[#D8D2C6] shadow-xl">
+            <DialogContent
+                onEscapeKeyDown={(e) => {
+                    e.stopPropagation();
+                    setIsOpen(false);
+                }}
+                className="max-w-4xl max-h-[85vh] flex flex-col p-6 bg-white border border-[#D8D2C6] shadow-xl"
+            >
                 <DialogHeader className="border-b border-[#E2DFD7] pb-4">
                     <DialogTitle className="text-lg font-serif text-[#1A2228] font-bold">
                         {title}

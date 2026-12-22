@@ -29,9 +29,6 @@ class SecurityHeaders
         // Prevent MIME type sniffing attacks
         $response->headers->set('X-Content-Type-Options', 'nosniff');
 
-        // Legacy XSS filter activation
-        $response->headers->set('X-XSS-Protection', '1; mode=block');
-
         // Protect user referrers when navigating cross-origin
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
@@ -42,11 +39,19 @@ class SecurityHeaders
         $scriptSrc = "'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com";
         $connectSrc = "'self' https://www.google.com";
         $styleSrc = "'self' 'unsafe-inline' https://fonts.googleapis.com";
+        $fontSrc = "'self' data: https://fonts.gstatic.com";
+        $imgSrc = "'self' data: blob: https:";
 
         if (app()->isLocal()) {
-            $scriptSrc .= ' http://localhost:5173 http://127.0.0.1:5173';
-            $connectSrc .= ' http://localhost:5173 http://127.0.0.1:5173 ws://localhost:5173 ws://127.0.0.1:5173';
-            $styleSrc .= ' http://localhost:5173 http://127.0.0.1:5173';
+            [$viteHttp, $viteWs] = $this->localViteOrigins();
+            $httpList = implode(' ', $viteHttp);
+            $wsList = implode(' ', $viteWs);
+
+            $scriptSrc .= " {$httpList}";
+            $connectSrc .= " {$httpList} {$wsList}";
+            $styleSrc .= " {$httpList}";
+            $fontSrc .= " {$httpList}";
+            $imgSrc .= " {$httpList}";
         }
 
         $csp = implode('; ', [
@@ -56,8 +61,8 @@ class SecurityHeaders
             "frame-ancestors 'self'",
             "script-src {$scriptSrc}",
             "style-src {$styleSrc}",
-            "font-src 'self' data: https://fonts.gstatic.com",
-            "img-src 'self' data: blob: https:",
+            "font-src {$fontSrc}",
+            "img-src {$imgSrc}",
             "frame-src 'self' https://www.google.com https://maps.google.com",
             "connect-src {$connectSrc}",
         ]);
@@ -69,5 +74,46 @@ class SecurityHeaders
         }
 
         return $response;
+    }
+
+    /**
+     * Resolve local Vite dev server HTTP and WebSocket origins (excluding bracketed IPv6 hosts invalid in CSP3).
+     *
+     * @return array{0: array<int, string>, 1: array<int, string>}
+     */
+    private function localViteOrigins(): array
+    {
+        $httpOrigins = [
+            'http://localhost:5173',
+            'http://127.0.0.1:5173',
+        ];
+        $wsOrigins = [
+            'ws://localhost:5173',
+            'ws://127.0.0.1:5173',
+        ];
+
+        $hotFile = public_path('hot');
+        if (is_file($hotFile)) {
+            $hotUrl = trim((string) @file_get_contents($hotFile));
+            $parsed = $hotUrl !== '' ? parse_url($hotUrl) : false;
+
+            if (
+                is_array($parsed)
+                && isset($parsed['scheme'], $parsed['host'])
+                && in_array($parsed['scheme'], ['http', 'https'], true)
+                && ! str_contains($parsed['host'], '[')
+                && ! str_contains($parsed['host'], ':')
+            ) {
+                $port = isset($parsed['port']) ? ":{$parsed['port']}" : '';
+                $httpOrigin = "{$parsed['scheme']}://{$parsed['host']}{$port}";
+                $wsScheme = $parsed['scheme'] === 'https' ? 'wss' : 'ws';
+                $wsOrigin = "{$wsScheme}://{$parsed['host']}{$port}";
+
+                $httpOrigins[] = $httpOrigin;
+                $wsOrigins[] = $wsOrigin;
+            }
+        }
+
+        return [array_values(array_unique($httpOrigins)), array_values(array_unique($wsOrigins))];
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Extracurricular;
+use App\Rules\SafeUrl;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,12 +44,12 @@ class ExtracurricularController extends Controller
             'schedule_day' => ['nullable', 'string', 'max:50'],
             'schedule_time' => ['nullable', 'string', 'max:50'],
             'description' => ['nullable', 'string'],
-            'cover_image' => ['nullable', 'string', 'max:500'],
+            'cover_image' => ['nullable', 'string', 'max:255', new SafeUrl],
             'is_active' => ['boolean'],
         ]);
 
         if (empty($validated['slug'])) {
-            $validated['slug'] = Str::slug($validated['name']);
+            $validated['slug'] = $this->generateUniqueSlug($validated['name']);
         }
 
         $item = Extracurricular::create($validated);
@@ -66,12 +67,12 @@ class ExtracurricularController extends Controller
             'schedule_day' => ['nullable', 'string', 'max:50'],
             'schedule_time' => ['nullable', 'string', 'max:50'],
             'description' => ['nullable', 'string'],
-            'cover_image' => ['nullable', 'string', 'max:500'],
+            'cover_image' => ['nullable', 'string', 'max:255', new SafeUrl],
             'is_active' => ['boolean'],
         ]);
 
         if (empty($validated['slug'])) {
-            $validated['slug'] = Str::slug($validated['name']);
+            $validated['slug'] = $this->generateUniqueSlug($validated['name'], $extracurricular->id);
         }
 
         $extracurricular->update($validated);
@@ -87,6 +88,24 @@ class ExtracurricularController extends Controller
         ActivityLogger::log('delete', 'Ekstrakurikuler', "Menghapus kegiatan ekstrakurikuler: '{$name}'");
 
         return redirect()->back()->with('success', 'Data kegiatan ekstrakurikuler berhasil dihapus.');
+    }
+
+    protected function generateUniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $baseSlug = Str::slug($name) ?: 'ekstrakurikuler';
+        $slug = $baseSlug;
+        $counter = 1;
+
+        while (
+            Extracurricular::where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
     }
 }
 

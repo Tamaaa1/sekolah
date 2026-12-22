@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\StaffDirectory;
+use App\Rules\SafeUrl;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,7 +47,7 @@ class StaffDirectoryController extends Controller
             'position' => ['required', 'string', 'max:100'],
             'subject' => ['nullable', 'string', 'max:100'],
             'category' => ['required', 'in:kepsek,guru,tendik'],
-            'photo' => ['nullable', 'string', 'max:500'],
+            'photo' => ['nullable', 'string', 'max:255', new SafeUrl],
             'sort_order' => ['integer', 'min:0'],
             'is_active' => ['boolean'],
         ]);
@@ -65,7 +66,7 @@ class StaffDirectoryController extends Controller
             'position' => ['required', 'string', 'max:100'],
             'subject' => ['nullable', 'string', 'max:100'],
             'category' => ['required', 'in:kepsek,guru,tendik'],
-            'photo' => ['nullable', 'string', 'max:500'],
+            'photo' => ['nullable', 'string', 'max:255', new SafeUrl],
             'sort_order' => ['integer', 'min:0'],
             'is_active' => ['boolean'],
         ]);

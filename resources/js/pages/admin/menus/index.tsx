@@ -59,7 +59,6 @@ export default function MenuBuilderIndex({ menu, pages = [] }: Props) {
         post(`/admin/menus/${menu.id}/items`, {
             onSuccess: () => {
                 reset('label', 'custom_url');
-                toast.success('Item navigasi berhasil ditambahkan.');
             },
             onError: () => {
                 toast.error('Gagal menambahkan item navigasi. Periksa kelengkapan isian.');
@@ -76,7 +75,6 @@ export default function MenuBuilderIndex({ menu, pages = [] }: Props) {
         setDeleteModal((prev) => ({ ...prev, loading: true }));
         router.delete(`/admin/menus/items/${deleteModal.item.id}`, {
             onSuccess: () => {
-                toast.success(`Item menu "${deleteModal.item?.label}" berhasil dihapus.`);
                 setDeleteModal({ open: false, item: null, loading: false });
             },
             onError: () => {
@@ -98,7 +96,7 @@ export default function MenuBuilderIndex({ menu, pages = [] }: Props) {
             <div className="p-6 space-y-6">
                 <div className="border-b border-sidebar-border pb-4">
                     <h1 className="text-2xl font-serif font-bold text-ink">
-                        Dynamic Menu Builder
+                        Pengelola Menu Navigasi
                     </h1>
                     <p className="text-xs text-ink-muted mt-0.5">
                         Susun struktur menu navigasi Header & Dropdown publik tanpa mengubah kode.
@@ -141,6 +139,8 @@ export default function MenuBuilderIndex({ menu, pages = [] }: Props) {
                                                     type="button"
                                                     onClick={() => handleDeleteItem(item)}
                                                     className="text-status-urgent hover:text-red-700 p-1"
+                                                    aria-label={`Hapus menu ${item.label}`}
+                                                    title={`Hapus menu ${item.label}`}
                                                 >
                                                     <TrashIcon className="w-4 h-4" />
                                                 </button>
@@ -169,6 +169,8 @@ export default function MenuBuilderIndex({ menu, pages = [] }: Props) {
                                                                 type="button"
                                                                 onClick={() => handleDeleteItem(child)}
                                                                 className="text-status-urgent hover:text-red-700 p-0.5"
+                                                                aria-label={`Hapus submenu ${child.label}`}
+                                                                title={`Hapus submenu ${child.label}`}
                                                             >
                                                                 <TrashIcon className="w-3.5 h-3.5" />
                                                             </button>

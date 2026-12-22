@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Gallery;
+use App\Rules\SafeUrl;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,9 +78,11 @@ class GalleryController extends Controller
             'slug' => ['nullable', 'string', 'max:255', 'unique:galleries,slug'],
             'category' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string'],
-            'cover_image' => ['nullable', 'string', 'max:1000'],
+            'cover_image' => ['nullable', 'string', 'max:255', new SafeUrl],
             'event_date' => ['nullable', 'date'],
             'images' => ['nullable', 'array'],
+            'images.*.url' => ['nullable', 'string', 'max:255', new SafeUrl],
+            'images.*.caption' => ['nullable', 'string', 'max:255'],
             'is_active' => ['boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
@@ -117,15 +120,24 @@ class GalleryController extends Controller
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('galleries')->ignore($gallery->id)],
             'category' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string'],
-            'cover_image' => ['nullable', 'string', 'max:1000'],
+            'cover_image' => ['nullable', 'string', 'max:255', new SafeUrl],
             'event_date' => ['nullable', 'date'],
             'images' => ['nullable', 'array'],
+            'images.*.url' => ['nullable', 'string', 'max:255', new SafeUrl],
+            'images.*.caption' => ['nullable', 'string', 'max:255'],
             'is_active' => ['boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 
         if (empty($validated['slug'])) {
-            $validated['slug'] = Str::slug($validated['title']);
+            $baseSlug = Str::slug($validated['title']) ?: 'galeri';
+            $slug = $baseSlug;
+            $counter = 1;
+            while (Gallery::where('slug', $slug)->where('id', '!=', $gallery->id)->exists()) {
+                $slug = "{$baseSlug}-{$counter}";
+                $counter++;
+            }
+            $validated['slug'] = $slug;
         }
 
         if (empty($validated['cover_image']) && !empty($validated['images']) && count($validated['images']) > 0) {

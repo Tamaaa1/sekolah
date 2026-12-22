@@ -128,7 +128,6 @@ export default function StaffIndex({ staff, filters }: StaffPageProps) {
             router.put(`/admin/staff/${editingStaff.id}`, form, {
                 onSuccess: () => {
                     setIsModalOpen(false);
-                    toast.success(`Data "${form.name}" berhasil diperbarui.`);
                 },
                 onError: () => {
                     toast.error('Gagal memperbarui data guru/staf. Periksa kembali isian formulir.');
@@ -138,7 +137,6 @@ export default function StaffIndex({ staff, filters }: StaffPageProps) {
             router.post('/admin/staff', form, {
                 onSuccess: () => {
                     setIsModalOpen(false);
-                    toast.success(`Data "${form.name}" berhasil ditambahkan.`);
                 },
                 onError: () => {
                     toast.error('Gagal menambahkan data guru/staf. Periksa kembali isian formulir.');
@@ -156,7 +154,6 @@ export default function StaffIndex({ staff, filters }: StaffPageProps) {
         setDeleteModal((prev) => ({ ...prev, loading: true }));
         router.delete(`/admin/staff/${deleteModal.item.id}`, {
             onSuccess: () => {
-                toast.success(`Data "${deleteModal.item?.name}" berhasil dihapus.`);
                 setDeleteModal({ open: false, item: null, loading: false });
             },
             onError: () => {
