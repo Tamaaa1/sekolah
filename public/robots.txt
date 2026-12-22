@@ -7,13 +7,22 @@ Disallow: /login
 Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /confirm-password
+Disallow: /public/
 Allow: /
 Allow: /berita
 Allow: /ppdb
 Allow: /guru-dan-staf
+Allow: /fasilitas
 Allow: /prestasi
 Allow: /ekstrakurikuler
 Allow: /agenda
+Allow: /galeri
+Allow: /kontak
+Allow: /profil-sekolah
+Allow: /visi-misi-sekolah
+Allow: /sejarah-sekolah
+Allow: /struktur-organisasi
+Allow: /docs/
 
 # XML Sitemap Pointer for Search Engine Crawlers
-Sitemap: /sitemap.xml
+Sitemap: https://smpn5sambas.sch.id/sitemap.xml

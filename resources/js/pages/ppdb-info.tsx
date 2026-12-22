@@ -129,8 +129,8 @@ export default function PpdbInfo({ settings, primaryMenu }: Props) {
     const ppdbSchema = {
         '@context': 'https://schema.org',
         '@type': 'EducationalOccupationalProgram',
-        name: `PPDB ${schoolName} Tahun Ajaran ${ppdbYear}`,
-        description: `Informasi lengkap Penerimaan Peserta Didik Baru (PPDB) ${schoolName} Tahun Ajaran ${ppdbYear}. Alur pendaftaran, persyaratan berkas, jalur zonasi, afirmasi, prestasi, dan perpindahan tugas orang tua.`,
+        name: `SPMB (PPDB) ${schoolName} Tahun Ajaran ${ppdbYear}`,
+        description: `Informasi resmi Sistem Penerimaan Murid Baru (SPMB/PPDB) ${schoolName} Tahun Ajaran ${ppdbYear} gratis tanpa biaya pendaftaran.`,
         provider: {
             '@type': 'School',
             name: schoolName,
@@ -141,9 +141,9 @@ export default function PpdbInfo({ settings, primaryMenu }: Props) {
     return (
         <PublicLayout settings={settings} primaryMenu={primaryMenu}>
             <SeoHead
-                title={`Informasi PPDB Tahun Ajaran ${ppdbYear} - ${schoolName}`}
-                description={`Penerimaan Peserta Didik Baru (PPDB) ${schoolName} Tahun Ajaran ${ppdbYear}. Ketahui jadwal, persyaratan berkas, jalur pendaftaran zonasi, afirmasi, prestasi, dan link pendaftaran online resmi.`}
-                keywords={`PPDB ${schoolName}, pendaftaran siswa baru sambas, PPDB SMP sambas ${ppdbYear}, syarat masuk SMPN 5 sambas, zonasi smp 5 sambas`}
+                title={`Informasi SPMB (PPDB) Tahun Ajaran ${ppdbYear} - ${schoolName}`}
+                description={`Sistem Penerimaan Murid Baru (SPMB/PPDB) ${schoolName} Tahun Ajaran ${ppdbYear} GRATIS. Ketahui jadwal, persyaratan berkas, jalur zonasi, afirmasi, prestasi, dan mutasi.`}
+                keywords={`SPMB ${schoolName}, PPDB ${schoolName}, pendaftaran siswa baru sambas, SPMB SMP sambas ${ppdbYear}, syarat masuk SMPN 5 sambas, zonasi smp 5 sambas`}
                 jsonLd={ppdbSchema}
             />
 

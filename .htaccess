@@ -24,5 +24,10 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Canonicalize /public/* requests to /* to avoid duplicate URL indexing
+    RewriteCond %{THE_REQUEST} \s/+public(?:/([^\s?]*))?[\s?] [NC]
+    RewriteRule ^public(?:/(.*))?$ /%1 [R=301,L,NE]
+
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>

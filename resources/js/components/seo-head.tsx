@@ -31,10 +31,11 @@ export default function SeoHead({
     const settings = page.props.settings || {};
 
     const defaultSchoolName = settings.school_name || 'SMP Negeri 5 Sambas';
-    const defaultTagline = settings.school_tagline || 'Berkarakter, Berprestasi, dan Berwawasan Global';
+    const defaultTagline =
+        settings.school_tagline || 'Berakhlak, Berprestasi, dan Terampil Menghadapi Tantangan Masa Depan';
     const defaultDescription =
         description ||
-        `Portal Resmi ${defaultSchoolName}, Sambas, Kalimantan Barat. Informasi profil sekolah, penerimaan peserta didik baru (PPDB), prestasi akademik dan non-akademik, warta kegiatan, serta agenda pendidikan terkini.`;
+        `Portal Resmi ${defaultSchoolName}, Sambas, Kalimantan Barat. Informasi profil sekolah, Sistem Penerimaan Murid Baru (SPMB/PPDB), prestasi siswa, warta kegiatan, serta agenda pendidikan terkini.`;
 
     const fullTitle = title
         ? title.includes(defaultSchoolName)
@@ -44,7 +45,7 @@ export default function SeoHead({
 
     const defaultKeywords =
         keywords ||
-        `SMP Negeri 5 Sambas, SMPN 5 Sambas, sekolah menengah pertama sambas, PPDB SMPN 5 Sambas, sekolah unggul sambas, pendidikan sambas kalbar, prestasi siswa smpn 5 sambas`;
+        `SMP Negeri 5 Sambas, SMPN 5 Sambas, sekolah menengah pertama sambas, SPMB SMPN 5 Sambas, PPDB SMPN 5 Sambas, sekolah unggul sambas, pendidikan sambas kalbar, prestasi siswa smpn 5 sambas`;
 
     // Resolve current clean canonical URL without query/hash noise
     const currentPath =
@@ -67,11 +68,12 @@ export default function SeoHead({
             <title>{fullTitle}</title>
 
             {/* Standard Meta Tags */}
-            <meta name="title" content={fullTitle} />
-            <meta name="description" content={defaultDescription} />
-            <meta name="keywords" content={defaultKeywords} />
-            <meta name="author" content={author} />
+            <meta head-key="meta-title" name="title" content={fullTitle} />
+            <meta head-key="meta-description" name="description" content={defaultDescription} />
+            <meta head-key="meta-keywords" name="keywords" content={defaultKeywords} />
+            <meta head-key="meta-author" name="author" content={author} />
             <meta
+                head-key="meta-robots"
                 name="robots"
                 content={
                     noIndex
@@ -80,6 +82,7 @@ export default function SeoHead({
                 }
             />
             <meta
+                head-key="meta-googlebot"
                 name="googlebot"
                 content={
                     noIndex
@@ -89,38 +92,38 @@ export default function SeoHead({
             />
 
             {/* Canonical Link */}
-            <link rel="canonical" href={resolvedCanonical} />
+            <link head-key="link-canonical" rel="canonical" href={resolvedCanonical} />
 
             {/* Open Graph / Facebook Meta Tags */}
-            <meta property="og:type" content={ogType} />
-            <meta property="og:url" content={resolvedCanonical} />
-            <meta property="og:title" content={fullTitle} />
-            <meta property="og:description" content={defaultDescription} />
-            <meta property="og:site_name" content={defaultSchoolName} />
-            <meta property="og:locale" content="id_ID" />
-            {resolvedImage && <meta property="og:image" content={resolvedImage} />}
+            <meta head-key="og:type" property="og:type" content={ogType} />
+            <meta head-key="og:url" property="og:url" content={resolvedCanonical} />
+            <meta head-key="og:title" property="og:title" content={fullTitle} />
+            <meta head-key="og:description" property="og:description" content={defaultDescription} />
+            <meta head-key="og:site_name" property="og:site_name" content={defaultSchoolName} />
+            <meta head-key="og:locale" property="og:locale" content="id_ID" />
+            {resolvedImage && <meta head-key="og:image" property="og:image" content={resolvedImage} />}
 
             {/* Article Specific Open Graph Tags */}
             {ogType === 'article' && publishedAt && (
-                <meta property="article:published_time" content={publishedAt} />
+                <meta head-key="article:published_time" property="article:published_time" content={publishedAt} />
             )}
             {ogType === 'article' && updatedAt && (
-                <meta property="article:modified_time" content={updatedAt} />
+                <meta head-key="article:modified_time" property="article:modified_time" content={updatedAt} />
             )}
             {ogType === 'article' && author && (
-                <meta property="article:author" content={author} />
+                <meta head-key="article:author" property="article:author" content={author} />
             )}
 
             {/* Twitter Card Meta Tags */}
-            <meta name="twitter:card" content="summary_large_image" />
-            <meta name="twitter:url" content={resolvedCanonical} />
-            <meta name="twitter:title" content={fullTitle} />
-            <meta name="twitter:description" content={defaultDescription} />
-            {resolvedImage && <meta name="twitter:image" content={resolvedImage} />}
+            <meta head-key="twitter:card" name="twitter:card" content="summary_large_image" />
+            <meta head-key="twitter:url" name="twitter:url" content={resolvedCanonical} />
+            <meta head-key="twitter:title" name="twitter:title" content={fullTitle} />
+            <meta head-key="twitter:description" name="twitter:description" content={defaultDescription} />
+            {resolvedImage && <meta head-key="twitter:image" name="twitter:image" content={resolvedImage} />}
 
             {/* Structured Data (Schema.org JSON-LD) */}
             {jsonLd && (
-                <script type="application/ld+json">
+                <script head-key="json-ld" type="application/ld+json">
                     {JSON.stringify(jsonLd)}
                 </script>
             )}

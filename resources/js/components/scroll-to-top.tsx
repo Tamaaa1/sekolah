@@ -45,7 +45,7 @@ export default function ScrollToTop({
             aria-label="Kembali ke atas"
             title="Kembali ke atas"
             className={cn(
-                'fixed bottom-6 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-prussian text-canvas-paper shadow-lg shadow-prussian/30 border border-white/20 transition-all duration-300 hover:bg-prussian-hover hover:scale-110 active:scale-95 group focus:outline-hidden cursor-pointer',
+                'fixed bottom-24 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-prussian text-canvas-paper shadow-lg shadow-prussian/30 border border-white/20 transition-all duration-300 hover:bg-prussian-hover hover:scale-110 active:scale-95 group focus:outline-hidden cursor-pointer',
                 visible
                     ? 'opacity-100 translate-y-0 pointer-events-auto'
                     : 'opacity-0 translate-y-4 pointer-events-none',

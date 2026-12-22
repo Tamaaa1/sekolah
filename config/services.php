@@ -41,4 +41,8 @@ return [
         'minimum_score' => env('RECAPTCHA_MINIMUM_SCORE', 0.5),
     ],
 
+    'google' => [
+        'site_verification' => env('GOOGLE_SITE_VERIFICATION', ''),
+    ],
+
 ];

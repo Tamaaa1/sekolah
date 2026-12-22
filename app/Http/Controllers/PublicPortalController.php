@@ -14,6 +14,7 @@ use App\Models\Setting;
 use App\Models\StaffDirectory;
 use App\Models\Taxonomy;
 use App\Services\ActivityLogger;
+use App\Support\SeoMetadata;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -80,7 +81,7 @@ class PublicPortalController extends Controller
             ?? StaffDirectory::kepsek()->first()
             ?? StaffDirectory::active()->where('position', 'like', '%Kepala Sekolah%')->first();
 
-        return Inertia::render('welcome', [
+        return $this->renderPublic('welcome', [
             'settings' => $settings,
             'primaryMenu' => $primaryMenu,
             'pinnedPost' => $pinnedPost,
@@ -90,6 +91,10 @@ class PublicPortalController extends Controller
             'achievements' => $achievements,
             'principal' => $principal,
             'formToken' => Crypt::encryptString((string) microtime(true)),
+        ], [
+            'ogImage' => $settings['hero_banner_image'] ?? '/images/logo.png',
+            'keywords' => 'SMP Negeri 5 Sambas, SMPN 5 Sambas, sekolah menengah pertama sambas, SPMB SMPN 5 Sambas, PPDB SMPN 5 Sambas, sekolah unggul sambas, pendidikan sambas kalbar',
+            'jsonLd' => SeoMetadata::schoolJsonLd($settings),
         ]);
     }
 
@@ -160,7 +165,7 @@ class PublicPortalController extends Controller
             ->withCount(['posts' => fn($q) => $q->published()])
             ->get();
 
-        return Inertia::render('news-directory', [
+        return $this->renderPublic('news-directory', [
             'settings' => $settings,
             'primaryMenu' => $primaryMenu,
             'posts' => $posts,
@@ -171,6 +176,10 @@ class PublicPortalController extends Controller
                 'category' => $request->query('category', ''),
                 'type' => $request->query('type', ''),
             ],
+        ], [
+            'title' => 'Berita & Warta Terkini',
+            'description' => 'Pusat informasi, warta pendidikan, prestasi, dan pengumuman resmi SMP Negeri 5 Sambas. Temukan update kegiatan siswa dan program sekolah terbaru.',
+            'keywords' => 'berita SMP Negeri 5 Sambas, warta sekolah sambas, pengumuman smpn 5 sambas, artikel pendidikan sambas',
         ]);
     }
 
@@ -205,11 +214,51 @@ class PublicPortalController extends Controller
             ->take(3)
             ->get();
 
-        return Inertia::render('post-detail', [
+        $schoolName = (string) ($settings['school_name'] ?? 'SMP Negeri 5 Sambas');
+        $seoTitle = $post->meta_title ?: $post->title;
+        $seoDescription = $post->meta_description ?: ($post->excerpt ?: "{$post->title} - {$schoolName}");
+        $canonicalPath = $post->type === 'page' ? "/{$post->slug}" : "/berita/{$post->slug}";
+        $authorName = $post->author->name ?? $schoolName;
+        $publishedAt = $post->published_at ? \Illuminate\Support\Carbon::parse($post->published_at)->toAtomString() : null;
+        $updatedAt = $post->updated_at ? \Illuminate\Support\Carbon::parse($post->updated_at)->toAtomString() : $publishedAt;
+        $articleImage = $post->featured_image ? SeoMetadata::toAbsoluteUrl((string) $post->featured_image) : null;
+
+        return $this->renderPublic('post-detail', [
             'post' => $post,
             'settings' => $settings,
             'primaryMenu' => $primaryMenu,
             'relatedPosts' => $relatedPosts,
+        ], [
+            'title' => $seoTitle,
+            'description' => $seoDescription,
+            'canonical' => url($canonicalPath),
+            'ogType' => 'article',
+            'ogImage' => $articleImage,
+            'author' => $authorName,
+            'publishedAt' => $publishedAt,
+            'updatedAt' => $updatedAt,
+            'jsonLd' => array_filter([
+                '@context' => 'https://schema.org',
+                '@type' => $post->type === 'post' ? 'NewsArticle' : 'Article',
+                'headline' => $seoTitle,
+                'description' => $seoDescription,
+                'mainEntityOfPage' => url($canonicalPath),
+                'image' => $articleImage ? [$articleImage] : null,
+                'datePublished' => $publishedAt,
+                'dateModified' => $updatedAt,
+                'author' => [
+                    '@type' => 'Person',
+                    'name' => $authorName,
+                ],
+                'publisher' => [
+                    '@type' => 'EducationalOrganization',
+                    'name' => $schoolName,
+                    'logo' => [
+                        '@type' => 'ImageObject',
+                        'url' => SeoMetadata::toAbsoluteUrl((string) ($settings['school_logo'] ?? '/images/logo.png')),
+                    ],
+                ],
+            ], fn ($value) => $value !== null),
         ]);
     }
 
@@ -225,10 +274,14 @@ class PublicPortalController extends Controller
             ->get()
             ->groupBy('category');
 
-        return Inertia::render('staff-directory', [
+        return $this->renderPublic('staff-directory', [
             'settings' => $settings,
             'primaryMenu' => $primaryMenu,
             'staff' => $staff,
+        ], [
+            'title' => 'Direktori Guru & Tenaga Kependidikan',
+            'description' => 'Profil lengkap kepala sekolah, dewan guru, dan tenaga kependidikan SMP Negeri 5 Sambas. Pendidik profesional dan berdedikasi membimbing generasi unggul di Sambas.',
+            'keywords' => 'guru SMP Negeri 5 Sambas, kepala sekolah smpn 5 sambas, tenaga kependidikan sambas, dewan guru smpn 5 sambas',
         ]);
     }
 
@@ -241,10 +294,14 @@ class PublicPortalController extends Controller
         $primaryMenu = Menu::getByLocation('header_primary');
         $ekskul = Extracurricular::active()->get();
 
-        return Inertia::render('extracurricular-directory', [
+        return $this->renderPublic('extracurricular-directory', [
             'settings' => $settings,
             'primaryMenu' => $primaryMenu,
             'extracurriculars' => $ekskul,
+        ], [
+            'title' => 'Kegiatan Ekstrakurikuler Siswa',
+            'description' => 'Daftar kegiatan ekstrakurikuler di SMP Negeri 5 Sambas: Pramuka, Paskibra, PMR, OSN, seni budaya, dan olahraga untuk pengembangan minat serta karakter siswa.',
+            'keywords' => 'ekstrakurikuler SMP Negeri 5 Sambas, ekskul smpn 5 sambas, kegiatan siswa sambas, pramuka smpn 5 sambas',
         ]);
     }
 
@@ -257,10 +314,14 @@ class PublicPortalController extends Controller
         $primaryMenu = Menu::getByLocation('header_primary');
         $achievements = Achievement::orderByDesc('year')->latest()->get();
 
-        return Inertia::render('achievement-directory', [
+        return $this->renderPublic('achievement-directory', [
             'settings' => $settings,
             'primaryMenu' => $primaryMenu,
             'achievements' => $achievements,
+        ], [
+            'title' => 'Rekapitulasi Prestasi Siswa',
+            'description' => 'Katalog pencapaian prestasi akademik dan non-akademik siswa-siswi SMP Negeri 5 Sambas di tingkat kabupaten, provinsi, nasional, dan internasional.',
+            'keywords' => 'prestasi siswa SMP Negeri 5 Sambas, juara osn sambas, prestasi smpn 5 sambas, kejuaraan pelajar sambas',
         ]);
     }
 
@@ -273,10 +334,14 @@ class PublicPortalController extends Controller
         $primaryMenu = Menu::getByLocation('header_primary');
         $agendas = AcademicAgenda::active()->orderByDesc('start_date')->get();
 
-        return Inertia::render('academic-agenda', [
+        return $this->renderPublic('academic-agenda', [
             'settings' => $settings,
             'primaryMenu' => $primaryMenu,
             'agendas' => $agendas,
+        ], [
+            'title' => 'Kalender & Agenda Akademik',
+            'description' => 'Kalender pendidikan dan jadwal kegiatan akademik SMP Negeri 5 Sambas. Pelaksanaan ujian, masa libur, dan agenda sekolah resmi terlengkap.',
+            'keywords' => 'agenda SMP Negeri 5 Sambas, kalender akademik smpn 5 sambas, jadwal ujian sambas, kegiatan sekolah sambas',
         ]);
     }
 
@@ -288,9 +353,27 @@ class PublicPortalController extends Controller
         $settings = Setting::allGrouped();
         $primaryMenu = Menu::getByLocation('header_primary');
 
-        return Inertia::render('ppdb-info', [
+        $ppdbYear = (string) ($settings['ppdb_year'] ?? '2026/2027');
+        $schoolName = (string) ($settings['school_name'] ?? 'SMP Negeri 5 Sambas');
+
+        return $this->renderPublic('ppdb-info', [
             'settings' => $settings,
             'primaryMenu' => $primaryMenu,
+        ], [
+            'title' => "Informasi SPMB (PPDB) Tahun Ajaran {$ppdbYear}",
+            'description' => "Sistem Penerimaan Murid Baru (SPMB/PPDB) {$schoolName} Tahun Ajaran {$ppdbYear} GRATIS. Ketahui jadwal, syarat berkas, jalur zonasi, afirmasi, prestasi, dan mutasi.",
+            'keywords' => "SPMB {$schoolName}, PPDB {$schoolName}, pendaftaran siswa baru sambas, SPMB SMP sambas {$ppdbYear}, syarat masuk SMPN 5 sambas",
+            'jsonLd' => [
+                '@context' => 'https://schema.org',
+                '@type' => 'EducationalOccupationalProgram',
+                'name' => "SPMB (PPDB) {$schoolName} Tahun Ajaran {$ppdbYear}",
+                'description' => "Informasi resmi Sistem Penerimaan Murid Baru (SPMB/PPDB) {$schoolName} Tahun Ajaran {$ppdbYear} tanpa biaya pendaftaran.",
+                'provider' => [
+                    '@type' => 'School',
+                    'name' => $schoolName,
+                    'address' => (string) ($settings['address'] ?? $settings['school_address'] ?? 'Kabupaten Sambas, Kalimantan Barat'),
+                ],
+            ],
         ]);
     }
 
@@ -320,7 +403,7 @@ class PublicPortalController extends Controller
         $facilities = $query->get();
         $categories = Facility::active()->distinct()->whereNotNull('category')->pluck('category');
 
-        return Inertia::render('facility-directory', [
+        return $this->renderPublic('facility-directory', [
             'settings' => $settings,
             'primaryMenu' => $primaryMenu,
             'facilities' => $facilities,
@@ -329,6 +412,10 @@ class PublicPortalController extends Controller
                 'category' => $request->query('category', ''),
                 'q' => $request->query('q', ''),
             ],
+        ], [
+            'title' => 'Sarana & Fasilitas Pembelajaran',
+            'description' => 'Jelajahi sarana prasarana dan fasilitas pendukung pembelajaran di SMP Negeri 5 Sambas: Laboratorium Komputer, Laboratorium IPA, Perpustakaan, Sarana Olahraga, dan Musholla.',
+            'keywords' => 'fasilitas SMP Negeri 5 Sambas, sarana prasarana smpn 5 sambas, lab komputer sambas, perpustakaan smpn 5 sambas',
         ]);
     }
 
@@ -357,7 +444,7 @@ class PublicPortalController extends Controller
         $galleries = $query->get();
         $categories = Gallery::active()->distinct()->whereNotNull('category')->pluck('category');
 
-        return Inertia::render('gallery-directory', [
+        return $this->renderPublic('gallery-directory', [
             'settings' => $settings,
             'primaryMenu' => $primaryMenu,
             'galleries' => $galleries,
@@ -366,6 +453,10 @@ class PublicPortalController extends Controller
                 'category' => $request->query('category', ''),
                 'q' => $request->query('q', ''),
             ],
+        ], [
+            'title' => 'Galeri & Dokumentasi Kegiatan',
+            'description' => 'Koleksi foto kegiatan belajar, upacara, ekstrakurikuler, dan dokumentasi program sekolah di SMP Negeri 5 Sambas.',
+            'keywords' => 'galeri SMP Negeri 5 Sambas, foto smpn 5 sambas, kegiatan sekolah sambas, dokumentasi smpn 5 sambas',
         ]);
     }
 
@@ -377,11 +468,31 @@ class PublicPortalController extends Controller
         $settings = Setting::allGrouped();
         $primaryMenu = Menu::getByLocation('header_primary');
 
-        return Inertia::render('contact', [
+        return $this->renderPublic('contact', [
             'settings' => $settings,
             'primaryMenu' => $primaryMenu,
             'formToken' => Crypt::encryptString((string) microtime(true)),
+        ], [
+            'title' => 'Hubungi Kami & Layanan Aspirasi',
+            'description' => 'Hubungi SMP Negeri 5 Sambas melalui telepon, WhatsApp, email resmi, atau kirimkan formulir pesan dan aspirasi secara langsung.',
+            'keywords' => 'kontak SMP Negeri 5 Sambas, telepon smpn 5 sambas, alamat smpn 5 sambas, email humas smpn 5 sambas',
         ]);
+    }
+
+    /**
+     * Render halaman publik Inertia dengan metadata SEO server-side untuk crawler.
+     *
+     * @param  array<string, mixed>  $props
+     * @param  array<string, mixed>  $seoOverrides
+     */
+    private function renderPublic(string $component, array $props, array $seoOverrides = []): Response
+    {
+        $settings = is_array($props['settings'] ?? null) ? $props['settings'] : [];
+
+        return Inertia::render($component, $props)
+            ->withViewData([
+                'seo' => SeoMetadata::build($settings, $seoOverrides),
+            ]);
     }
 
     /**

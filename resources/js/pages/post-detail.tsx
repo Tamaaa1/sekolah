@@ -271,6 +271,10 @@ export default function PostDetail({
     const authorName = post.author?.name || schoolName;
     const seoTitle = post.meta_title || post.title;
     const seoDescription = post.meta_description || post.excerpt || `${post.title} - ${schoolName}`;
+    const originUrl = typeof window !== 'undefined' ? window.location.origin : '';
+    const rawLogo = settings?.school_logo || '/images/logo.png';
+    const absoluteLogo = rawLogo.startsWith('/') && originUrl ? `${originUrl}${rawLogo}` : rawLogo;
+
     const articleSchema = {
         '@context': 'https://schema.org',
         '@type': post.type === 'post' ? 'NewsArticle' : 'Article',
@@ -286,12 +290,10 @@ export default function PostDetail({
         publisher: {
             '@type': 'EducationalOrganization',
             name: schoolName,
-            logo: settings?.school_logo
-                ? {
-                      '@type': 'ImageObject',
-                      url: settings.school_logo,
-                  }
-                : undefined,
+            logo: {
+                '@type': 'ImageObject',
+                url: absoluteLogo,
+            },
         },
     };
 

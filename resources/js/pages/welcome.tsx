@@ -168,6 +168,7 @@ export default function Welcome({
         });
     };
 
+    const originUrl = typeof window !== 'undefined' ? window.location.origin : '';
     const schoolSchema = {
         '@context': 'https://schema.org',
         '@type': 'School',
@@ -176,14 +177,15 @@ export default function Welcome({
         description:
             settings?.school_description ||
             `${schoolName} - ${tagline}. Portal informasi resmi, SPMB/PPDB, warta kegiatan, dan agenda pendidikan.`,
-        url: typeof window !== 'undefined' ? window.location.origin : undefined,
-        logo: settings?.school_logo || undefined,
-        image: heroBannerImage || undefined,
+        url: originUrl || undefined,
+        logo: originUrl ? `${originUrl}${settings?.school_logo || '/images/logo.png'}` : undefined,
+        image: heroBannerImage || (originUrl ? `${originUrl}/images/logo.png` : undefined),
         address: {
             '@type': 'PostalAddress',
-            streetAddress: settings?.address || settings?.school_address || 'Kabupaten Sambas',
+            streetAddress: settings?.address || settings?.school_address || 'Jl. Raya Semberang, Desa Sumber Harapan',
             addressLocality: 'Sambas',
             addressRegion: 'Kalimantan Barat',
+            postalCode: '79462',
             addressCountry: 'ID',
         },
         telephone: settings?.phone || settings?.school_phone || undefined,
