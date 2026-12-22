@@ -1,4 +1,4 @@
-import { MoonIcon, SunIcon, TvIcon } from '@heroicons/react/20/solid';
+import { MoonIcon, SunIcon } from '@heroicons/react/20/solid';
 import type { ComponentType, HTMLAttributes } from 'react';
 import type { Appearance } from '@/hooks/use-appearance';
 import { useAppearance } from '@/hooks/use-appearance';
@@ -11,8 +11,8 @@ export default function AppearanceToggleTab({
     const { appearance, updateAppearance } = useAppearance();
 
     const tabs: { value: Appearance; icon: ComponentType<{ className?: string }>; label: string }[] = [
-        { value: 'light', icon: SunIcon, label: 'Light' },
-        { value: 'dark', icon: MoonIcon, label: 'Dark' },
+        { value: 'light', icon: SunIcon, label: 'Terang' },
+        { value: 'dark', icon: MoonIcon, label: 'Gelap' },
     ];
 
     return (

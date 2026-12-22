@@ -42,7 +42,7 @@ class InitialSchoolContentSeeder extends Seeder
 
         Setting::set('ppdb_is_open', true, 'ppdb');
         Setting::set('ppdb_year', '2026/2027', 'ppdb');
-        Setting::set('ppdb_brochure_url', '/documents/brosur-ppdb-2026.pdf', 'ppdb');
+        Setting::set('ppdb_brochure_url', null, 'ppdb');
         Setting::set('ppdb_portal_url', 'https://siap-ppdb.kemdikbud.go.id', 'ppdb');
 
         // 2. Taksonomi (Kategori & Tag)

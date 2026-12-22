@@ -36,9 +36,9 @@ $settings = App\Models\Setting::allGrouped();
 $criticalSettings = [
     'school_name',
     'school_tagline',
-    'school_address',
-    'school_phone',
-    'school_email',
+    'address',
+    'phone',
+    'email',
     'whatsapp',
     'ppdb_is_open',
     'ppdb_year',

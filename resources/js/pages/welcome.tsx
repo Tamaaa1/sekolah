@@ -178,13 +178,13 @@ export default function Welcome({
         image: heroBannerImage || undefined,
         address: {
             '@type': 'PostalAddress',
-            streetAddress: settings?.school_address || 'Kabupaten Sambas',
+            streetAddress: settings?.address || settings?.school_address || 'Kabupaten Sambas',
             addressLocality: 'Sambas',
             addressRegion: 'Kalimantan Barat',
             addressCountry: 'ID',
         },
-        telephone: settings?.school_phone || undefined,
-        email: settings?.school_email || undefined,
+        telephone: settings?.phone || settings?.school_phone || undefined,
+        email: settings?.email || settings?.school_email || undefined,
     };
 
     return (
@@ -213,7 +213,7 @@ export default function Welcome({
                         />
 
                         {/* Architectural Editorial Scrim / Gradient Overlay for high-contrast legibility */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0F2228]/95 via-[#0F2228]/50 to-transparent" />
+                        <div className="absolute inset-0 bg-[#0F2228]/70" />
 
                         {/* Headline & Tagline Overlay */}
                         <div className="relative z-10 p-4 sm:p-8 md:p-10 max-w-3xl">
@@ -245,7 +245,7 @@ export default function Welcome({
                         <div className="flex items-center gap-2 shrink-0">
                             <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-sm bg-canvas-subtle text-ink-secondary text-[11px] sm:text-xs font-medium border border-line">
                                 <span className="w-2 h-2 rounded-full bg-status-published" />
-                                Tahun Ajaran Aktif 2025/2026
+                                Tahun Ajaran Aktif {settings?.ppdb_year || '2026/2027'}
                             </span>
                         </div>
                     </div>
@@ -287,6 +287,7 @@ export default function Welcome({
                                                 <img
                                                     src={principalPhoto}
                                                     alt={principalName}
+                                                    loading="lazy"
                                                     className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover object-top border border-stone-300/80 shrink-0 bg-stone-100"
                                                 />
                                             ) : (
@@ -333,7 +334,7 @@ export default function Welcome({
                                                             {formatDate(item.published_at)}
                                                         </div>
                                                         <Link
-                                                            href={`/${item.slug}`}
+                                                            href={`/berita/${item.slug}`}
                                                             className="text-xs sm:text-sm font-semibold text-ink group-hover:text-prussian transition-colors line-clamp-2"
                                                         >
                                                             {item.title}
@@ -410,7 +411,7 @@ export default function Welcome({
                                                             <span className="text-[11px] font-mono">{formatDate(post.published_at)}</span>
                                                         </div>
 
-                                                        <Link href={`/${post.slug}`}>
+                                                        <Link href={`/berita/${post.slug}`}>
                                                             <h3 className="font-serif font-bold text-base sm:text-lg text-ink group-hover:text-prussian transition-colors leading-snug line-clamp-2">
                                                                 {post.title}
                                                             </h3>
@@ -423,7 +424,7 @@ export default function Welcome({
 
                                                     <div className="mt-4 pt-3 border-t border-line/60 flex items-center justify-between text-xs">
                                                         <Link
-                                                            href={`/${post.slug}`}
+                                                            href={`/berita/${post.slug}`}
                                                             className="font-semibold text-prussian hover:underline inline-flex items-center gap-1"
                                                         >
                                                             <span>Selengkapnya</span>

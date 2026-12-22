@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AcademicAgendaController;
 use App\Http\Controllers\Admin\AchievementController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\ContactMessageController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExtracurricularController;
 use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\GalleryController;
@@ -15,17 +16,7 @@ use App\Http\Controllers\Admin\StaffDirectoryController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\PublicPortalController;
 use App\Http\Controllers\SitemapController;
-use App\Models\AcademicAgenda;
-use App\Models\Achievement;
-use App\Models\ContactMessage;
-use App\Models\Extracurricular;
-use App\Models\Facility;
-use App\Models\Gallery;
-use App\Models\Media;
-use App\Models\Post;
-use App\Models\StaffDirectory;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,8 +26,8 @@ use Inertia\Inertia;
 
 Route::get('/', [PublicPortalController::class, 'home'])->name('home');
 Route::get('/berita', [PublicPortalController::class, 'posts'])->name('public.posts');
-Route::get('/artikel', fn () => redirect()->route('public.posts'));
-Route::get('/pengumuman', fn () => redirect('/berita?type=announcement'))->name('public.announcements');
+Route::redirect('/artikel', '/berita', 301);
+Route::redirect('/pengumuman', '/berita?type=announcement', 302)->name('public.announcements');
 Route::get('/guru-dan-staf', [PublicPortalController::class, 'staff'])->name('public.staff');
 Route::get('/fasilitas', [PublicPortalController::class, 'facilities'])->name('public.facilities');
 Route::get('/ekstrakurikuler', [PublicPortalController::class, 'extracurriculars'])->name('public.extracurriculars');
@@ -54,26 +45,10 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', function () {
-        return redirect()->route('admin.dashboard');
-    })->name('dashboard');
+    Route::redirect('/dashboard', '/admin/dashboard')->name('dashboard');
 
     Route::prefix('admin')->name('admin.')->group(function () {
-        Route::get('/dashboard', function () {
-            return Inertia::render('dashboard', [
-                'postCount' => Post::where('type', 'post')->count(),
-                'announcementCount' => Post::where('type', 'announcement')->count(),
-                'staffCount' => StaffDirectory::count(),
-                'agendaCount' => AcademicAgenda::count(),
-                'extracurricularCount' => Extracurricular::count(),
-                'facilityCount' => Facility::count(),
-                'galleryCount' => Gallery::count(),
-                'unreadMessageCount' => ContactMessage::where('is_read', false)->count(),
-                'achievementCount' => Achievement::count(),
-                'mediaCount' => Media::count(),
-                'recentPosts' => Post::latest()->take(5)->get(),
-            ]);
-        })->name('dashboard');
+        Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
         Route::resource('posts', PostController::class);
         Route::resource('staff', StaffDirectoryController::class)->except(['create', 'show', 'edit'])->middleware('can:manage staff');

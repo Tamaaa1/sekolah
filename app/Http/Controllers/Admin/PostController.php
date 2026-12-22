@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
 use App\Models\Taxonomy;
+use App\Rules\SafeUrl;
 use App\Services\ActivityLogger;
 use App\Services\HtmlSanitizer;
 use Illuminate\Http\RedirectResponse;
@@ -17,21 +18,26 @@ class PostController extends Controller
 {
     public function index(Request $request): Response
     {
+        $user = $request->user();
+        $isContributor = $user?->hasRole('Contributor') ?? false;
         $type = $request->query('type', 'post');
         $status = $request->query('status');
 
-        $query = Post::query()
+        $baseQuery = Post::query()
             ->when($type, fn ($q) => $q->where('type', $type))
+            ->when($isContributor && $user, fn ($q) => $q->where('author_id', $user->id));
+
+        $query = (clone $baseQuery)
             ->when($status, fn ($q) => $q->where('status', $status))
             ->with(['author', 'categories'])
             ->latest('created_at');
 
         $posts = $query->paginate(15)->withQueryString();
         $counts = [
-            'all' => Post::where('type', $type)->count(),
-            'published' => Post::where('type', $type)->where('status', 'published')->count(),
-            'pending_review' => Post::where('type', $type)->where('status', 'pending_review')->count(),
-            'draft' => Post::where('type', $type)->where('status', 'draft')->count(),
+            'all' => (clone $baseQuery)->count(),
+            'published' => (clone $baseQuery)->where('status', 'published')->count(),
+            'pending_review' => (clone $baseQuery)->where('status', 'pending_review')->count(),
+            'draft' => (clone $baseQuery)->where('status', 'draft')->count(),
         ];
 
         return Inertia::render('admin/posts/index', [
@@ -40,6 +46,18 @@ class PostController extends Controller
             'currentStatus' => $status,
             'counts' => $counts,
         ]);
+    }
+
+    public function show(Request $request, Post $post): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user?->can('edit posts'), 403, 'Anda tidak memiliki hak akses untuk membuka konten ini.');
+
+        if ($user && $user->hasRole('Contributor') && $post->author_id !== $user->id) {
+            abort(403, 'Kontributor hanya berhak membuka konten yang dibuat sendiri.');
+        }
+
+        return redirect()->route('admin.posts.edit', $post);
     }
 
     public function create(Request $request): Response
@@ -69,8 +87,8 @@ class PostController extends Controller
             'content' => 'nullable',
             'type' => 'required|in:post,page,announcement',
             'status' => 'required|in:draft,pending_review,scheduled,published',
-            'featured_image' => 'nullable|string|max:500',
-            'file_attachment' => 'nullable|string|max:500',
+            'featured_image' => ['nullable', 'string', 'max:500', new SafeUrl],
+            'file_attachment' => ['nullable', 'string', 'max:500', new SafeUrl],
             'is_pinned' => 'boolean',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:500',
@@ -81,20 +99,17 @@ class PostController extends Controller
 
         $user = $request->user();
 
-        // Liputan Khusus (pinned) hanya berlaku untuk berita & artikel (type = post), bukan pengumuman atau halaman statis
         if (($validated['type'] ?? '') !== 'post') {
             $validated['is_pinned'] = false;
         }
 
-        // RBAC Rule: Contributor cannot publish directly; status defaults to pending_review
-        if ($user && $user->hasRole('Contributor') && $validated['status'] === 'published') {
+        if ($user && $user->hasRole('Contributor') && in_array($validated['status'], ['published', 'scheduled'], true)) {
             $validated['status'] = 'pending_review';
         }
 
         $validated['author_id'] = $user ? $user->id : 1;
-        $validated['slug'] = !empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['title']);
+        $validated['slug'] = ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['title']);
 
-        // Check if slug duplicate
         $originalSlug = $validated['slug'];
         $count = 1;
         while (Post::where('slug', $validated['slug'])->exists()) {
@@ -102,25 +117,15 @@ class PostController extends Controller
             $count++;
         }
 
-        if ($validated['status'] === 'published' && empty($validated['published_at'])) {
+        if (in_array($validated['status'], ['published', 'scheduled'], true) && empty($validated['published_at'])) {
             $validated['published_at'] = now();
         }
 
-        // Sanitize rich text HTML content against Stored XSS
-        if (isset($validated['content'])) {
-            $validated['content'] = HtmlSanitizer::clean($validated['content']);
-        }
-
-        // Format content to array if string
-        if (is_string($validated['content'] ?? null)) {
-            $validated['content'] = [
-                ['type' => 'paragraph', 'content' => $validated['content']],
-            ];
-        }
+        $validated['content'] = $this->normalizeAndSanitizeContent($validated['content'] ?? null);
 
         $post = Post::create($validated);
 
-        if (!empty($validated['category_ids'])) {
+        if (! empty($validated['category_ids'])) {
             $post->taxonomies()->sync($validated['category_ids']);
         }
 
@@ -140,7 +145,6 @@ class PostController extends Controller
         $user = request()->user();
         abort_unless($user?->can('edit posts'), 403, 'Anda tidak memiliki hak akses untuk menyunting konten.');
 
-        // IDOR Protection: Contributor can only edit their own posts
         if ($user && $user->hasRole('Contributor') && $post->author_id !== $user->id) {
             abort(403, 'Kontributor hanya berhak menyunting konten yang dibuat sendiri.');
         }
@@ -162,7 +166,6 @@ class PostController extends Controller
         $user = $request->user();
         abort_unless($user?->can('edit posts'), 403, 'Anda tidak memiliki hak akses untuk menyunting konten.');
 
-        // IDOR Protection: Contributor can only edit their own posts
         if ($user && $user->hasRole('Contributor') && $post->author_id !== $user->id) {
             abort(403, 'Kontributor hanya berhak menyunting konten yang dibuat sendiri.');
         }
@@ -174,8 +177,8 @@ class PostController extends Controller
             'content' => 'nullable',
             'type' => 'required|in:post,page,announcement',
             'status' => 'required|in:draft,pending_review,scheduled,published',
-            'featured_image' => 'nullable|string|max:500',
-            'file_attachment' => 'nullable|string|max:500',
+            'featured_image' => ['nullable', 'string', 'max:500', new SafeUrl],
+            'file_attachment' => ['nullable', 'string', 'max:500', new SafeUrl],
             'is_pinned' => 'boolean',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:500',
@@ -184,30 +187,19 @@ class PostController extends Controller
             'category_ids.*' => 'exists:taxonomies,id',
         ]);
 
-        // Liputan Khusus (pinned) hanya berlaku untuk berita & artikel (type = post), bukan pengumuman atau halaman statis
         if (($validated['type'] ?? $post->type) !== 'post') {
             $validated['is_pinned'] = false;
         }
 
-        // RBAC Rule: Contributor cannot publish directly
-        if ($user && $user->hasRole('Contributor') && $validated['status'] === 'published') {
+        if ($user && $user->hasRole('Contributor') && in_array($validated['status'], ['published', 'scheduled'], true)) {
             $validated['status'] = 'pending_review';
         }
 
-        if ($validated['status'] === 'published' && empty($validated['published_at'])) {
+        if (in_array($validated['status'], ['published', 'scheduled'], true) && empty($validated['published_at'])) {
             $validated['published_at'] = $post->published_at ?? now();
         }
 
-        // Sanitize rich text HTML content against Stored XSS
-        if (isset($validated['content'])) {
-            $validated['content'] = HtmlSanitizer::clean($validated['content']);
-        }
-
-        if (is_string($validated['content'] ?? null)) {
-            $validated['content'] = [
-                ['type' => 'paragraph', 'content' => $validated['content']],
-            ];
-        }
+        $validated['content'] = $this->normalizeAndSanitizeContent($validated['content'] ?? null);
 
         $post->update($validated);
 
@@ -245,5 +237,69 @@ class PostController extends Controller
         return redirect()->route('admin.posts.index', ['type' => $type])
             ->with('success', 'Konten berhasil dihapus.');
     }
-}
 
+    /**
+     * Parse editor text (including markdown images/headings) or block array into sanitized blocks.
+     *
+     * @return array<int, array<string, mixed>>|null
+     */
+    protected function normalizeAndSanitizeContent(mixed $content): ?array
+    {
+        if ($content === null) {
+            return null;
+        }
+
+        if (is_array($content)) {
+            $sanitized = HtmlSanitizer::clean($content);
+
+            return is_array($sanitized) ? $sanitized : null;
+        }
+
+        if (! is_string($content)) {
+            return null;
+        }
+
+        $trimmed = trim($content);
+        if ($trimmed === '') {
+            return [];
+        }
+
+        $chunks = preg_split('/\R{2,}/', $trimmed) ?: [$trimmed];
+        $blocks = [];
+
+        foreach ($chunks as $chunk) {
+            $chunk = trim($chunk);
+            if ($chunk === '') {
+                continue;
+            }
+
+            if (preg_match('/^!\[(.*?)\]\(([^)\s]+)\)$/', $chunk, $matches)) {
+                $caption = trim($matches[1]);
+                $url = trim($matches[2]);
+                if (SafeUrl::isSafe($url)) {
+                    $blocks[] = [
+                        'type' => 'image',
+                        'url' => $url,
+                        'caption' => $caption !== '' ? $caption : null,
+                    ];
+                }
+                continue;
+            }
+
+            if (preg_match('/^#{1,3}\s+(.+)$/', $chunk, $matches)) {
+                $blocks[] = [
+                    'type' => 'heading',
+                    'content' => HtmlSanitizer::cleanString(trim($matches[1])),
+                ];
+                continue;
+            }
+
+            $blocks[] = [
+                'type' => 'paragraph',
+                'content' => HtmlSanitizer::cleanString($chunk),
+            ];
+        }
+
+        return $blocks;
+    }
+}

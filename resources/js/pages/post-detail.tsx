@@ -1,11 +1,12 @@
+import { Fragment, type ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
+import { toast } from 'sonner';
 import PublicLayout from '@/layouts/public-layout';
 import SeoHead from '@/components/seo-head';
 import {
-    BookmarkIcon,
+    ArrowDownTrayIcon,
     CalendarDaysIcon,
-    ClockIcon,
-    FolderIcon,
+    DocumentArrowDownIcon,
     ShareIcon,
     UserIcon,
 } from '@heroicons/react/24/outline';
@@ -33,6 +34,9 @@ type Post = {
     categories?: Category[];
     author?: Author;
     featured_image?: string | null;
+    file_attachment?: string | null;
+    meta_title?: string | null;
+    meta_description?: string | null;
 };
 
 type PostDetailProps = {
@@ -40,6 +44,16 @@ type PostDetailProps = {
     settings: Record<string, any>;
     primaryMenu: any;
     relatedPosts: Post[];
+};
+
+const isSafeUrl = (url?: string | null): boolean => {
+    if (!url) return false;
+    const trimmed = url.trim();
+    return (
+        (trimmed.startsWith('/') && !trimmed.startsWith('//')) ||
+        trimmed.startsWith('https://') ||
+        trimmed.startsWith('http://')
+    );
 };
 
 export default function PostDetail({
@@ -61,7 +75,114 @@ export default function PostDetail({
         });
     };
 
-    // Render Blocks
+    const renderTextWithInlineImages = (rawText: string, keyPrefix: string): ReactNode[] => {
+        const segments = rawText.split(/\r?\n{2,}/);
+        const nodes: ReactNode[] = [];
+
+        segments.forEach((segment, segIdx) => {
+            const trimmed = segment.trim();
+            if (!trimmed) return;
+
+            const imageMatch = trimmed.match(/^!\[(.*?)\]\(([^)\s]+)\)$/);
+            if (imageMatch && isSafeUrl(imageMatch[2])) {
+                const caption = imageMatch[1].trim();
+                nodes.push(
+                    <figure key={`${keyPrefix}-img-${segIdx}`} className="my-6">
+                        <img
+                            src={imageMatch[2]}
+                            alt={caption || post.title}
+                            loading="lazy"
+                            className="w-full rounded border border-line object-cover"
+                        />
+                        {caption && (
+                            <figcaption className="text-xs text-ink-muted text-center mt-2 italic">
+                                {caption}
+                            </figcaption>
+                        )}
+                    </figure>
+                );
+                return;
+            }
+
+            const headingMatch = trimmed.match(/^#{1,3}\s+(.+)$/);
+            if (headingMatch) {
+                nodes.push(
+                    <h2
+                        key={`${keyPrefix}-h-${segIdx}`}
+                        className="font-serif text-2xl sm:text-3xl font-bold text-ink mt-8 mb-3"
+                    >
+                        {headingMatch[1]}
+                    </h2>
+                );
+                return;
+            }
+
+            // Handle inline markdown images inside mixed paragraphs
+            const inlineImageRegex = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
+            if (inlineImageRegex.test(trimmed)) {
+                inlineImageRegex.lastIndex = 0;
+                const parts: ReactNode[] = [];
+                let lastIndex = 0;
+                let match: RegExpExecArray | null;
+                while ((match = inlineImageRegex.exec(trimmed)) !== null) {
+                    const before = trimmed.slice(lastIndex, match.index).trim();
+                    if (before) {
+                        parts.push(
+                            <p
+                                key={`${keyPrefix}-p-${segIdx}-${lastIndex}`}
+                                className="text-ink-secondary text-base sm:text-lg leading-relaxed my-4 whitespace-pre-line"
+                            >
+                                {before}
+                            </p>
+                        );
+                    }
+                    if (isSafeUrl(match[2])) {
+                        parts.push(
+                            <figure key={`${keyPrefix}-fig-${segIdx}-${match.index}`} className="my-6">
+                                <img
+                                    src={match[2]}
+                                    alt={match[1].trim() || post.title}
+                                    loading="lazy"
+                                    className="w-full rounded border border-line object-cover"
+                                />
+                                {match[1].trim() && (
+                                    <figcaption className="text-xs text-ink-muted text-center mt-2 italic">
+                                        {match[1].trim()}
+                                    </figcaption>
+                                )}
+                            </figure>
+                        );
+                    }
+                    lastIndex = match.index + match[0].length;
+                }
+                const after = trimmed.slice(lastIndex).trim();
+                if (after) {
+                    parts.push(
+                        <p
+                            key={`${keyPrefix}-p-${segIdx}-end`}
+                            className="text-ink-secondary text-base sm:text-lg leading-relaxed my-4 whitespace-pre-line"
+                        >
+                            {after}
+                        </p>
+                    );
+                }
+                nodes.push(<Fragment key={`${keyPrefix}-frag-${segIdx}`}>{parts}</Fragment>);
+                return;
+            }
+
+            nodes.push(
+                <p
+                    key={`${keyPrefix}-p-${segIdx}`}
+                    className="text-ink-secondary text-base sm:text-lg leading-relaxed my-4 whitespace-pre-line"
+                >
+                    {trimmed}
+                </p>
+            );
+        });
+
+        return nodes;
+    };
+
     const renderContent = () => {
         if (!post.content) {
             return (
@@ -73,7 +194,7 @@ export default function PostDetail({
 
         if (Array.isArray(post.content)) {
             return post.content.map((block: any, idx: number) => {
-                if (block.type === 'heading') {
+                if (block?.type === 'heading') {
                     return (
                         <h2
                             key={idx}
@@ -83,12 +204,15 @@ export default function PostDetail({
                         </h2>
                     );
                 }
-                if (block.type === 'image') {
+                if (block?.type === 'image') {
+                    const imgUrl = block.url || block.content;
+                    if (!isSafeUrl(imgUrl)) return null;
                     return (
                         <figure key={idx} className="my-6">
                             <img
-                                src={block.url || block.content}
+                                src={imgUrl}
                                 alt={block.caption || post.title}
+                                loading="lazy"
                                 className="w-full rounded border border-line object-cover"
                             />
                             {block.caption && (
@@ -99,35 +223,59 @@ export default function PostDetail({
                         </figure>
                     );
                 }
+
+                const text = typeof block === 'string' ? block : block?.content || '';
+                if (!text) return null;
                 return (
-                    <p
-                        key={idx}
-                        className="text-ink-secondary text-base sm:text-lg leading-relaxed my-4"
-                    >
-                        {block.content || block}
-                    </p>
+                    <Fragment key={idx}>
+                        {renderTextWithInlineImages(String(text), `blk-${idx}`)}
+                    </Fragment>
                 );
             });
         }
 
         if (typeof post.content === 'string') {
-            return (
-                <div
-                    className="prose prose-slate max-w-none text-ink-secondary leading-relaxed"
-                    dangerouslySetInnerHTML={{ __html: post.content }}
-                />
-            );
+            if (/<[a-z][\s\S]*>/i.test(post.content)) {
+                return (
+                    <div
+                        className="prose prose-slate max-w-none text-ink-secondary leading-relaxed"
+                        dangerouslySetInnerHTML={{ __html: post.content }}
+                    />
+                );
+            }
+            return renderTextWithInlineImages(post.content, 'str');
         }
 
         return null;
     };
 
+    const handleShare = async () => {
+        try {
+            if (navigator.share) {
+                await navigator.share({ title: post.title, url: window.location.href });
+                return;
+            }
+            await navigator.clipboard.writeText(window.location.href);
+            toast.success('Tautan artikel berhasil disalin.');
+        } catch (err: any) {
+            if (err?.name === 'AbortError') return;
+            try {
+                await navigator.clipboard.writeText(window.location.href);
+                toast.success('Tautan artikel berhasil disalin.');
+            } catch {
+                toast.error('Gagal menyalin tautan secara otomatis.');
+            }
+        }
+    };
+
     const authorName = post.author?.name || schoolName;
+    const seoTitle = post.meta_title || post.title;
+    const seoDescription = post.meta_description || post.excerpt || `${post.title} - ${schoolName}`;
     const articleSchema = {
         '@context': 'https://schema.org',
         '@type': post.type === 'post' ? 'NewsArticle' : 'Article',
-        headline: post.title,
-        description: post.excerpt || post.title,
+        headline: seoTitle,
+        description: seoDescription,
         image: post.featured_image ? [post.featured_image] : undefined,
         datePublished: post.published_at || undefined,
         dateModified: post.published_at || undefined,
@@ -147,11 +295,14 @@ export default function PostDetail({
         },
     };
 
+    const getPostUrl = (item: Post) =>
+        item.type === 'page' ? `/${item.slug}` : `/berita/${item.slug}`;
+
     return (
         <PublicLayout settings={settings} primaryMenu={primaryMenu}>
             <SeoHead
-                title={post.title}
-                description={post.excerpt || `${post.title} - ${schoolName}`}
+                title={seoTitle}
+                description={seoDescription}
                 ogType="article"
                 ogImage={post.featured_image}
                 author={authorName}
@@ -195,7 +346,7 @@ export default function PostDetail({
                         <div className="flex items-center gap-4">
                             <span className="inline-flex items-center gap-1.5">
                                 <UserIcon className="w-4 h-4 text-prussian" />
-                                {post.author?.name || 'Humas SMP Negeri 5 Sambas'}
+                                {post.author?.name || `Humas ${schoolName}`}
                             </span>
                             <span>•</span>
                             <span className="inline-flex items-center gap-1.5">
@@ -207,14 +358,7 @@ export default function PostDetail({
                         <div className="flex items-center gap-2">
                             <button
                                 type="button"
-                                onClick={() => {
-                                    if (navigator.share) {
-                                        navigator.share({ title: post.title, url: window.location.href });
-                                    } else {
-                                        navigator.clipboard.writeText(window.location.href);
-                                        alert('Tautan berhasil disalin ke clipboard!');
-                                    }
-                                }}
+                                onClick={handleShare}
                                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-line text-xs font-medium hover:bg-canvas-subtle transition-colors"
                             >
                                 <ShareIcon className="w-3.5 h-3.5" />
@@ -224,10 +368,51 @@ export default function PostDetail({
                     </div>
                 </header>
 
+                {/* Featured Image */}
+                {post.featured_image && isSafeUrl(post.featured_image) && (
+                    <figure className="mb-8">
+                        <img
+                            src={post.featured_image}
+                            alt={post.title}
+                            className="w-full max-h-[460px] object-cover rounded border border-line"
+                        />
+                    </figure>
+                )}
+
                 {/* Article Content */}
-                <article className="bg-white rounded border border-line p-6 sm:p-10 shadow-xs mb-12">
+                <article className="bg-white rounded border border-line p-6 sm:p-10 shadow-xs mb-8">
                     {renderContent()}
                 </article>
+
+                {/* PDF / Document Attachment */}
+                {post.file_attachment && isSafeUrl(post.file_attachment) && (
+                    <div className="bg-canvas-subtle rounded border border-line p-5 mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-start gap-3">
+                            <div className="p-2.5 rounded bg-terracotta-light text-terracotta shrink-0">
+                                <DocumentArrowDownIcon className="w-6 h-6" />
+                            </div>
+                            <div>
+                                <h2 className="font-serif font-bold text-base text-ink">
+                                    Dokumen Lampiran Resmi
+                                </h2>
+                                <p className="text-xs text-ink-secondary mt-0.5">
+                                    Unduh berkas surat edaran atau lampiran resmi terkait informasi ini.
+                                </p>
+                            </div>
+                        </div>
+
+                        <a
+                            href={post.file_attachment}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            download
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-terracotta hover:bg-terracotta-hover text-white text-xs font-bold transition-colors shrink-0"
+                        >
+                            <ArrowDownTrayIcon className="w-4 h-4" />
+                            <span>Unduh Dokumen</span>
+                        </a>
+                    </div>
+                )}
 
                 {/* Related Posts */}
                 {relatedPosts.length > 0 && (
@@ -239,7 +424,7 @@ export default function PostDetail({
                             {relatedPosts.map((r) => (
                                 <Link
                                     key={r.id}
-                                    href={`/${r.slug}`}
+                                    href={getPostUrl(r)}
                                     className="bg-white rounded border border-line p-4 block hover:border-line-strong transition-all group"
                                 >
                                     <div className="text-[11px] text-ink-muted mb-1">
@@ -257,4 +442,3 @@ export default function PostDetail({
         </PublicLayout>
     );
 }
-

@@ -21,9 +21,7 @@ class SecurityHeaders
         if (! headers_sent()) {
             header_remove('X-Powered-By');
         }
-        if (method_exists($response->headers, 'remove')) {
-            $response->headers->remove('X-Powered-By');
-        }
+        $response->headers->remove('X-Powered-By');
 
         // Prevent Clickjacking (disallow embedding in foreign iframes)
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
@@ -39,6 +37,31 @@ class SecurityHeaders
 
         // Restrict unnecessary browser features & hardware sensors
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+
+        // Content Security Policy (aligned with Inertia, Vite, Google Fonts, reCAPTCHA v3, and Google Maps embeds)
+        $scriptSrc = "'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com";
+        $connectSrc = "'self' https://www.google.com";
+        $styleSrc = "'self' 'unsafe-inline' https://fonts.googleapis.com";
+
+        if (app()->isLocal()) {
+            $scriptSrc .= ' http://localhost:5173 http://127.0.0.1:5173';
+            $connectSrc .= ' http://localhost:5173 http://127.0.0.1:5173 ws://localhost:5173 ws://127.0.0.1:5173';
+            $styleSrc .= ' http://localhost:5173 http://127.0.0.1:5173';
+        }
+
+        $csp = implode('; ', [
+            "default-src 'self'",
+            "base-uri 'self'",
+            "object-src 'none'",
+            "frame-ancestors 'self'",
+            "script-src {$scriptSrc}",
+            "style-src {$styleSrc}",
+            "font-src 'self' data: https://fonts.gstatic.com",
+            "img-src 'self' data: blob: https:",
+            "frame-src 'self' https://www.google.com https://maps.google.com",
+            "connect-src {$connectSrc}",
+        ]);
+        $response->headers->set('Content-Security-Policy', $csp);
 
         // Enforce Strict-Transport-Security (HSTS) on HTTPS connections
         if ($request->isSecure() || $request->header('X-Forwarded-Proto') === 'https') {

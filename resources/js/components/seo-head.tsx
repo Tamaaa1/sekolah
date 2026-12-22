@@ -46,13 +46,20 @@ export default function SeoHead({
         keywords ||
         `SMP Negeri 5 Sambas, SMPN 5 Sambas, sekolah menengah pertama sambas, PPDB SMPN 5 Sambas, sekolah unggul sambas, pendidikan sambas kalbar, prestasi siswa smpn 5 sambas`;
 
-    // Resolve current absolute URL
-    const currentPath = typeof window !== 'undefined' ? window.location.href : (page.url || '/');
+    // Resolve current clean canonical URL without query/hash noise
+    const currentPath =
+        typeof window !== 'undefined'
+            ? `${window.location.origin}${window.location.pathname}`
+            : (page.url || '/').split('?')[0];
     const resolvedCanonical = canonicalUrl || currentPath;
 
-    // Resolve OG Image URL
+    // Resolve absolute OG Image URL
     const defaultImage = settings.hero_banner_image || '/images/logo.png';
-    const resolvedImage = ogImage || defaultImage;
+    const rawImage = ogImage || defaultImage;
+    const resolvedImage =
+        typeof window !== 'undefined' && rawImage && rawImage.startsWith('/')
+            ? `${window.location.origin}${rawImage}`
+            : rawImage;
 
     return (
         <Head>

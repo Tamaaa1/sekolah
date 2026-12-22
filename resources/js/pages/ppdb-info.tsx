@@ -108,7 +108,7 @@ export default function PpdbInfo({ settings, primaryMenu }: Props) {
         provider: {
             '@type': 'School',
             name: schoolName,
-            address: settings?.school_address || 'Kabupaten Sambas',
+            address: settings?.address || settings?.school_address || 'Kabupaten Sambas',
         },
     };
 

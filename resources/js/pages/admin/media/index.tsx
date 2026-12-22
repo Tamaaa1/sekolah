@@ -253,7 +253,7 @@ export default function MediaIndex({ media, filters }: MediaPageProps) {
                                                         <a
                                                             href={item.url}
                                                             target="_blank"
-                                                            rel="noreferrer"
+                                                            rel="noopener noreferrer"
                                                             className="px-2 py-1 text-prussian hover:bg-[#FAF9F6] border border-[#D8D2C6] rounded-xs text-xs font-semibold inline-flex items-center gap-0.5"
                                                             title="Buka Berkas"
                                                         >
@@ -323,7 +323,7 @@ export default function MediaIndex({ media, filters }: MediaPageProps) {
                                                 <a
                                                     href={item.url}
                                                     target="_blank"
-                                                    rel="noreferrer"
+                                                    rel="noopener noreferrer"
                                                     className="px-2.5 py-1 text-prussian bg-[#FAF9F6] hover:bg-stone-100 border border-[#D8D2C6] rounded-xs text-xs font-semibold inline-flex items-center gap-1"
                                                 >
                                                     <span>Buka</span>
@@ -387,7 +387,7 @@ export default function MediaIndex({ media, filters }: MediaPageProps) {
                                             <a
                                                 href={item.url}
                                                 target="_blank"
-                                                rel="noreferrer"
+                                                rel="noopener noreferrer"
                                                 className="text-prussian hover:underline"
                                             >
                                                 Buka ↗

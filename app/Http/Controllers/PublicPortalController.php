@@ -33,7 +33,7 @@ class PublicPortalController extends Controller
         if (!empty($settings['hero_banner_image'])) {
             $banner = $settings['hero_banner_image'];
             if (!str_starts_with($banner, 'http://') && !str_starts_with($banner, 'https://') && !str_starts_with($banner, '/')) {
-                $settings['hero_banner_image'] = \Illuminate\Support\Facades\Storage::disk('public')->url($banner);
+                $settings['hero_banner_image'] = '/storage/' . ltrim($banner, '/');
             }
         }
 
@@ -56,7 +56,7 @@ class PublicPortalController extends Controller
 
         $latestPosts = Post::published()
             ->posts()
-            ->where('id', '!=', $pinnedPost?->id ?? 0)
+            ->when($pinnedPost, fn ($q) => $q->where('id', '!=', $pinnedPost->id))
             ->with(['categories'])
             ->latest('published_at')
             ->take(4)
@@ -130,16 +130,9 @@ class PublicPortalController extends Controller
             });
         }
 
-        $posts = $query->paginate(9)->withQueryString();
-
-        // Kategori yang memiliki postingan aktif
-        $categories = Taxonomy::where('type', 'category')
-            ->withCount(['posts' => fn($q) => $q->published()])
-            ->get();
-
         // Berita unggulan (featured) di halaman 1 saat tanpa pencarian/filter
         $featuredPost = null;
-        if (!$request->filled('q') && !$request->filled('category') && (int) $request->query('page', 1) === 1) {
+        if (!$request->filled('q') && !$request->filled('category') && !$request->filled('type') && (int) $request->query('page', 1) === 1) {
             $featuredPost = Post::published()
                 ->where('type', 'post')
                 ->where('is_pinned', true)
@@ -147,10 +140,25 @@ class PublicPortalController extends Controller
                 ->latest('published_at')
                 ->first();
 
-            if (!$featuredPost && $posts->isNotEmpty()) {
-                $featuredPost = $posts->first();
+            if (!$featuredPost) {
+                $featuredPost = Post::published()
+                    ->whereIn('type', ['post', 'announcement'])
+                    ->with(['author:id,name', 'categories'])
+                    ->latest('published_at')
+                    ->first();
+            }
+
+            if ($featuredPost) {
+                $query->where('id', '!=', $featuredPost->id);
             }
         }
+
+        $posts = $query->paginate(9)->withQueryString();
+
+        // Kategori yang memiliki postingan aktif
+        $categories = Taxonomy::where('type', 'category')
+            ->withCount(['posts' => fn($q) => $q->published()])
+            ->get();
 
         return Inertia::render('news-directory', [
             'settings' => $settings,
@@ -175,8 +183,16 @@ class PublicPortalController extends Controller
             ->with(['author', 'categories', 'tags'])
             ->firstOrFail();
 
-        if ($post->status !== 'published' && !auth()->check()) {
-            abort(404);
+        $isLive = in_array($post->status, ['published', 'scheduled'], true)
+            && $post->published_at !== null
+            && ! \Illuminate\Support\Carbon::parse($post->published_at)->isFuture();
+
+        if (! $isLive) {
+            $user = auth()->user();
+            $canPreview = $user && ($user->hasAnyRole(['Super Admin', 'Editor']) || $user->id === $post->author_id);
+            if (! $canPreview) {
+                abort(404);
+            }
         }
 
         $settings = Setting::allGrouped();

@@ -45,7 +45,10 @@ class SitemapController extends Controller
         // Dynamic published articles, announcements, and pages
         foreach ($posts as $post) {
             $loc = $post->type === 'page' ? url('/' . $post->slug) : url('/berita/' . $post->slug);
-            $lastmod = ($post->updated_at ?? $post->published_at ?? now())->toAtomString();
+            $dateValue = $post->updated_at ?? $post->published_at ?? now();
+            $lastmod = $dateValue instanceof \DateTimeInterface
+                ? $dateValue->format(DATE_ATOM)
+                : \Illuminate\Support\Carbon::parse((string) $dateValue)->toAtomString();
 
             $xml .= "    <url>\n";
             $xml .= '        <loc>' . htmlspecialchars($loc, ENT_XML1, 'UTF-8') . "</loc>\n";

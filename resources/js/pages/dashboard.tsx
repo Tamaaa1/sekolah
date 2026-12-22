@@ -35,6 +35,7 @@ type Props = {
     facilityCount?: number;
     galleryCount?: number;
     unreadMessageCount?: number;
+    canManageMessages?: boolean;
     achievementCount?: number;
     mediaCount?: number;
     recentPosts?: Post[];
@@ -56,6 +57,7 @@ export default function Dashboard({
     facilityCount = 0,
     galleryCount = 0,
     unreadMessageCount = 0,
+    canManageMessages = false,
     achievementCount = 0,
     mediaCount = 0,
     recentPosts = [],
@@ -264,23 +266,31 @@ export default function Dashboard({
                     <div className="bg-white rounded border border-sidebar-border p-4 shadow-xs">
                         <div className="flex items-center justify-between">
                             <span className="text-xs font-medium text-ink-muted">Pesan Masuk</span>
-                            <EnvelopeIcon className={`w-5 h-5 ${unreadMessageCount > 0 ? 'text-rose-600 animate-bounce' : 'text-neutral-500'}`} />
+                            <EnvelopeIcon className={`w-5 h-5 ${canManageMessages && unreadMessageCount > 0 ? 'text-terracotta' : 'text-neutral-500'}`} />
                         </div>
-                        <div className="font-serif text-3xl font-bold text-ink mt-2 flex items-baseline gap-2">
-                            <span>{unreadMessageCount}</span>
-                            {unreadMessageCount > 0 && (
-                                <span className="text-xs font-sans font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
-                                    Belum Dibaca
-                                </span>
-                            )}
-                        </div>
-                        <Link
-                            href="/admin/messages"
-                            className="text-[11px] font-semibold text-prussian hover:underline mt-2 inline-flex items-center gap-1"
-                        >
-                            <span>Buka Kotak Masuk</span>
-                            <ArrowRightIcon className="w-3 h-3" />
-                        </Link>
+                        {canManageMessages ? (
+                            <>
+                                <div className="font-serif text-3xl font-bold text-ink mt-2 flex items-baseline gap-2">
+                                    <span>{unreadMessageCount}</span>
+                                    {unreadMessageCount > 0 && (
+                                        <span className="text-xs font-sans font-semibold text-status-urgent bg-status-urgent-bg px-2 py-0.5 rounded-full">
+                                            Belum Dibaca
+                                        </span>
+                                    )}
+                                </div>
+                                <Link
+                                    href="/admin/messages"
+                                    className="text-[11px] font-semibold text-prussian hover:underline mt-2 inline-flex items-center gap-1"
+                                >
+                                    <span>Buka Kotak Masuk</span>
+                                    <ArrowRightIcon className="w-3 h-3" />
+                                </Link>
+                            </>
+                        ) : (
+                            <p className="text-xs text-ink-muted mt-3">
+                                Khusus pengelola Humas &amp; Admin.
+                            </p>
+                        )}
                     </div>
                 </div>
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\Post;
+use App\Rules\SafeUrl;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class MenuController extends Controller
             ->with(['items.targetPost'])
             ->first();
 
-        if (!$primaryMenu) {
+        if (! $primaryMenu) {
             $primaryMenu = Menu::create([
                 'name' => 'Menu Utama Header',
                 'location' => 'header_primary',
@@ -41,7 +42,7 @@ class MenuController extends Controller
             'label' => 'required|string|max:100',
             'link_type' => 'required|in:internal_post,custom_url',
             'target_id' => 'nullable|exists:posts,id',
-            'custom_url' => 'nullable|string|max:255',
+            'custom_url' => ['nullable', 'string', 'max:255', new SafeUrl],
             'parent_id' => 'nullable|exists:menu_items,id',
             'sort_order' => 'integer',
         ]);
@@ -62,4 +63,3 @@ class MenuController extends Controller
         return back()->with('success', 'Item menu berhasil dihapus.');
     }
 }
-

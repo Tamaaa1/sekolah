@@ -39,8 +39,6 @@
         <link rel="icon" href="/images/logo.png" type="image/png">
         <link rel="apple-touch-icon" href="/images/logo.png">
 
-        @fonts
-
         {{-- Google reCAPTCHA v3 (Universal Anti-Spam Guard) --}}
         @if(config('services.recaptcha.site_key'))
             <script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}" async defer></script>

@@ -181,11 +181,11 @@
     --terracotta-hover: #EA8172;
     --terracotta-light: #2A1715;
 
-    --status-published: #4ADE80;
+    --status-published: #52B788;
     --status-published-bg: #142E20;
-    --status-pending: #FBBF24;
+    --status-pending: #D4A373;
     --status-pending-bg: #35260E;
-    --status-urgent: #F87171;
+    --status-urgent: #E07A5F;
     --status-urgent-bg: #381515;
 
     --background: #111417;
@@ -209,8 +209,8 @@
     --ring: #4EA8BA;
     --chart-1: #4EA8BA;
     --chart-2: #E26D5C;
-    --chart-3: #4ADE80;
-    --chart-4: #FBBF24;
+    --chart-3: #52B788;
+    --chart-4: #D4A373;
     --chart-5: #B4B0A6;
     --sidebar: #16191D;
     --sidebar-foreground: #F2F0EB;

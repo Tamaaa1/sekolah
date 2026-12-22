@@ -300,7 +300,7 @@ export default function NewsDirectory({
                                     </div>
 
                                     <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1A2228] group-hover:text-prussian transition-colors leading-snug">
-                                        <Link href={`/${featuredPost.slug}`}>
+                                        <Link href={`/berita/${featuredPost.slug}`}>
                                             {featuredPost.title}
                                         </Link>
                                     </h2>
@@ -317,7 +317,7 @@ export default function NewsDirectory({
                                     </div>
 
                                     <Link
-                                        href={`/${featuredPost.slug}`}
+                                        href={`/berita/${featuredPost.slug}`}
                                         className="inline-flex items-center gap-1.5 text-xs font-bold text-prussian hover:text-[#C85A32] transition-colors group/btn"
                                     >
                                         <span>Baca Selengkapnya</span>
@@ -375,13 +375,14 @@ export default function NewsDirectory({
                                 <div>
                                     {/* Cover Thumbnail */}
                                     <Link
-                                        href={`/${post.slug}`}
+                                        href={`/berita/${post.slug}`}
                                         className="aspect-[16/10] bg-[#FAF9F6] relative overflow-hidden flex items-center justify-center border-b border-[#E2DFD7] block"
                                     >
                                         {post.featured_image ? (
                                             <img
                                                 src={post.featured_image}
                                                 alt={post.title}
+                                                loading="lazy"
                                                 className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300"
                                             />
                                         ) : (
@@ -425,7 +426,7 @@ export default function NewsDirectory({
                                         </div>
 
                                         <h3 className="font-serif font-bold text-base text-[#1A2228] group-hover:text-prussian transition-colors leading-snug line-clamp-2">
-                                            <Link href={`/${post.slug}`}>
+                                            <Link href={`/berita/${post.slug}`}>
                                                 {post.title}
                                             </Link>
                                         </h3>
@@ -443,7 +444,7 @@ export default function NewsDirectory({
                                     </span>
 
                                     <Link
-                                        href={`/${post.slug}`}
+                                        href={`/berita/${post.slug}`}
                                         className="font-bold text-prussian hover:text-[#C85A32] transition-colors inline-flex items-center gap-1 group/link"
                                     >
                                         <span>Baca Rincian</span>

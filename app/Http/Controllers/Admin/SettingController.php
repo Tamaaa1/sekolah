@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Rules\SafeUrl;
 use App\Services\ActivityLogger;
 use App\Services\SafeFileUploadService;
 use Illuminate\Http\RedirectResponse;
@@ -42,8 +43,8 @@ class SettingController extends Controller
             'address' => 'nullable|string|max:255',
             'ppdb_is_open' => 'boolean',
             'ppdb_year' => 'nullable|string|max:50',
-            'ppdb_portal_url' => 'nullable|string|max:255',
-            'ppdb_brochure_url' => 'nullable|string|max:500',
+            'ppdb_portal_url' => ['nullable', 'string', 'max:255', new SafeUrl],
+            'ppdb_brochure_url' => ['nullable', 'string', 'max:500', new SafeUrl],
             'hero_banner_caption' => 'nullable|string|max:255',
             'remove_hero_banner' => 'nullable|boolean',
             'remove_ppdb_brochure' => 'nullable|boolean',
@@ -80,7 +81,7 @@ class SettingController extends Controller
                 'uploads/banners'
             );
 
-            $bannerUrl = Storage::disk('public')->url($uploaded['file_path']);
+            $bannerUrl = '/storage/' . ltrim($uploaded['file_path'], '/');
             Setting::set('hero_banner_image', $bannerUrl, 'hero');
         }
 
@@ -104,7 +105,7 @@ class SettingController extends Controller
                 'Brosur PPDB ' . Setting::get('school_name', 'SMP Negeri 5 Sambas')
             );
 
-            $brochureUrl = Storage::disk('public')->url($uploaded['file_path']);
+            $brochureUrl = '/storage/' . ltrim($uploaded['file_path'], '/');
             Setting::set('ppdb_brochure_url', $brochureUrl, 'ppdb');
         }
 

@@ -150,19 +150,7 @@ export default function Login({ status, canResetPassword }: Props) {
                             </div>
 
                             {/* Help & Support note */}
-                            <div className="text-center pt-2">
-                                <p className="text-[11px] text-ink-muted">
-                                    Kendala akun portal?{' '}
-                                    <a
-                                        href="https://wa.me/6281234567890"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-prussian hover:text-terracotta hover:underline font-medium transition-colors"
-                                    >
-                                        Hubungi Petugas IT
-                                    </a>
-                                </p>
-                            </div>
+                            <LoginSupportLink />
                         </div>
                     </>
                 )}
@@ -181,3 +169,34 @@ Login.layout = {
     title: 'SMP Negeri 5 Sambas',
     description: 'Akses Portal Sekolah',
 };
+
+function LoginSupportLink() {
+    const page = usePage<{ supportWhatsapp?: string }>();
+    const rawWa = (page.props.supportWhatsapp || '').replace(/\D/g, '');
+    const waDigits = rawWa.startsWith('0') ? '62' + rawWa.slice(1) : rawWa;
+
+    return (
+        <div className="text-center pt-2">
+            <p className="text-[11px] text-ink-muted">
+                Kendala akun portal?{' '}
+                {waDigits ? (
+                    <a
+                        href={`https://wa.me/${waDigits}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-prussian hover:text-terracotta hover:underline font-medium transition-colors"
+                    >
+                        Hubungi Petugas IT
+                    </a>
+                ) : (
+                    <Link
+                        href="/kontak"
+                        className="text-prussian hover:text-terracotta hover:underline font-medium transition-colors"
+                    >
+                        Hubungi Tata Usaha
+                    </Link>
+                )}
+            </p>
+        </div>
+    );
+}

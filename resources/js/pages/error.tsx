@@ -85,7 +85,7 @@ export default function ErrorPage({ status, message, settings, primaryMenu }: Er
             <div className="relative min-h-[65vh] flex items-center justify-center px-4 py-16 sm:px-6 lg:px-8">
                 <div className="w-full max-w-2xl text-center">
                     {/* Status Badge */}
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border mb-6 ${info.bgBadge}">
+                    <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border mb-6 ${info.bgBadge}`}>
                         <IconComponent className={`w-4 h-4 ${info.accentColor}`} />
                         <span>{info.badge}</span>
                     </div>
@@ -118,12 +118,12 @@ export default function ErrorPage({ status, message, settings, primaryMenu }: Er
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     placeholder="Cari artikel, agenda, atau pengumuman..."
-                                    className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 py-3 pl-11 pr-24 text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 shadow-sm transition"
+                                    className="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 py-3 pl-11 pr-24 text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:border-prussian focus:outline-none focus:ring-2 focus:ring-prussian/20 shadow-sm transition"
                                 />
                                 <MagnifyingGlassIcon className="pointer-events-none absolute left-3.5 h-5 w-5 text-neutral-400" />
                                 <button
                                     type="submit"
-                                    className="absolute right-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow hover:bg-emerald-700 transition"
+                                    className="absolute right-1.5 rounded-lg bg-prussian px-3.5 py-2 text-xs font-semibold text-white shadow hover:bg-prussian-hover transition"
                                 >
                                     Cari
                                 </button>
@@ -144,7 +144,7 @@ export default function ErrorPage({ status, message, settings, primaryMenu }: Er
 
                         <Link
                             href="/"
-                            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 transition"
+                            className="inline-flex items-center gap-2 rounded-xl bg-prussian px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-prussian-hover transition"
                         >
                             <HomeIcon className="w-4 h-4" />
                             <span>Ke Beranda Utama</span>

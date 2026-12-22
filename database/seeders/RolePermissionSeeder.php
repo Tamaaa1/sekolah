@@ -16,6 +16,12 @@ class RolePermissionSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->isProduction() && empty(env('SEED_DEFAULT_PASSWORD'))) {
+            throw new \RuntimeException('SEED_DEFAULT_PASSWORD wajib disetel sebelum menjalankan seeder di produksi.');
+        }
+
+        $defaultPassword = env('SEED_DEFAULT_PASSWORD', 'password');
+
         // Reset cached roles and permissions
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
@@ -91,7 +97,7 @@ class RolePermissionSeeder extends Seeder
             ['email' => 'admin@sekolah.sch.id'],
             [
                 'name' => 'Tata Usaha (Super Admin)',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($defaultPassword),
                 'email_verified_at' => now(),
             ]
         );
@@ -101,7 +107,7 @@ class RolePermissionSeeder extends Seeder
             ['email' => 'guru@sekolah.sch.id'],
             [
                 'name' => 'Bapak Pembina (Editor)',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($defaultPassword),
                 'email_verified_at' => now(),
             ]
         );
@@ -111,7 +117,7 @@ class RolePermissionSeeder extends Seeder
             ['email' => 'osis@sekolah.sch.id'],
             [
                 'name' => 'Pengurus OSIS (Contributor)',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($defaultPassword),
                 'email_verified_at' => now(),
             ]
         );

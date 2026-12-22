@@ -60,7 +60,19 @@ export default function PostForm({
         if (typeof post.content === 'string') return post.content;
         if (Array.isArray(post.content)) {
             return post.content
-                .map((b: any) => (typeof b === 'string' ? b : b.content || ''))
+                .map((b: any) => {
+                    if (typeof b === 'string') return b;
+                    if (b?.type === 'image') {
+                        const url = b.url || b.content || '';
+                        const caption = b.caption || 'Foto Kegiatan';
+                        return url ? `![${caption}](${url})` : '';
+                    }
+                    if (b?.type === 'heading') {
+                        return b.content ? `## ${b.content}` : '';
+                    }
+                    return b?.content || '';
+                })
+                .filter(Boolean)
                 .join('\n\n');
         }
         return '';
@@ -268,7 +280,10 @@ export default function PostForm({
                                     className="w-full text-xs border border-sidebar-border rounded p-2 focus:border-prussian"
                                 >
                                     {!isContributor && (
-                                        <option value="published">Diterbitkan (Published)</option>
+                                        <>
+                                            <option value="published">Diterbitkan (Published)</option>
+                                            <option value="scheduled">Terjadwal (Scheduled)</option>
+                                        </>
                                     )}
                                     <option value="pending_review">Menunggu Peninjauan (Review)</option>
                                     <option value="draft">Draf Pribadi</option>

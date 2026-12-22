@@ -437,12 +437,19 @@ class SafeFileUploadService
         }
 
         $htaccessPath = $publicDiskPath . '/.htaccess';
-        if (! file_exists($htaccessPath)) {
-            $htaccessContent = <<<EOT
-# Matikan eksekusi script server-side pada direktori berkas publik
+        if (! file_exists($htaccessPath) || filesize($htaccessPath) === 0) {
+            $htaccessContent = <<<'EOT'
+# Matikan directory listing dan eksekusi script server-side pada direktori berkas publik
+Options -Indexes
+
 <FilesMatch "(?i)\.(php|phtml|phar|php3|php4|php5|php7|php8|pht|pl|py|jsp|asp|aspx|sh|cgi|exe|bat|cmd|html|htm|shtml|svg|xml)$">
-    Order Deny,Allow
-    Deny from all
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Deny,Allow
+        Deny from all
+    </IfModule>
 </FilesMatch>
 
 <IfModule mod_php.c>
@@ -455,7 +462,7 @@ class SafeFileUploadService
     php_flag engine off
 </IfModule>
 EOT;
-            @file_put_contents($htaccessPath, $htaccessContent);
+            @file_put_contents($htaccessPath, $htaccessContent . "\n");
         }
     }
 }

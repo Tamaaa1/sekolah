@@ -52,6 +52,7 @@ class HandleInertiaRequests extends Middleware
                 'error' => $request->session()->get('error'),
             ],
             'recaptchaSiteKey' => config('services.recaptcha.site_key'),
+            'supportWhatsapp' => \App\Models\Setting::get('whatsapp', ''),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
