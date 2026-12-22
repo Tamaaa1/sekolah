@@ -481,7 +481,7 @@ export default function StaffIndex({ staff, filters }: StaffPageProps) {
                             <Input
                                 value={form.name}
                                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                                placeholder="Contoh: Drs. H. Mulyadi, M.Pd."
+                                placeholder="Contoh: Dr. Kaspullah, S.Ag., M.S.I"
                                 required
                                 className="mt-1 text-xs border-[#D8D2C6]"
                             />

@@ -26,17 +26,43 @@ export default function PpdbInfo({ settings, primaryMenu }: Props) {
         settings?.ppdb_is_open === 1 ||
         settings?.ppdb_is_open === '1';
     const ppdbYear = settings?.ppdb_year || '2026/2027';
-    const brochureUrl = settings?.ppdb_brochure_url || '';
-    const portalUrl =
-        settings?.ppdb_portal_url || 'https://siap-ppdb.kemdikbud.go.id';
-    const rawWhatsapp = settings?.whatsapp || '081234567890';
+    const brochureUrl = settings?.ppdb_brochure_url || '/docs/informasi-spmb-2026-2027.pdf';
+    const portalUrl = settings?.ppdb_portal_url || '';
+    const rawWhatsapp = settings?.whatsapp || '0852-5238-7071';
     const cleanWhatsapp = rawWhatsapp.replace(/[^0-9]/g, '');
     const waNumber = cleanWhatsapp.startsWith('0')
         ? '62' + cleanWhatsapp.slice(1)
         : cleanWhatsapp;
     const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-        `Halo Panitia PPDB ${schoolName}, saya ingin bertanya mengenai informasi PPDB Tahun Ajaran ${ppdbYear}.`
+        `Halo Panitia SPMB ${schoolName}, saya ingin bertanya mengenai informasi SPMB Tahun Ajaran ${ppdbYear}.`
     )}`;
+
+    const spmbSchedule = [
+        { label: 'Gelombang 1', value: '22 – 25 Juni 2026' },
+        { label: 'Gelombang 2', value: '30 Juni – 2 Juli 2026' },
+        { label: 'Waktu Layanan', value: '08.00 – 12.00 WIB' },
+        { label: 'Biaya Pendaftaran', value: 'GRATIS' },
+    ];
+
+    const spmbRequirements = [
+        'Mengisi formulir pendaftaran',
+        'Fotokopi Kartu Keluarga (KK) 1 lembar',
+        'Fotokopi Akta Kelahiran (1 lembar)',
+        'Pas foto terbaru 3x4 (3 lembar) dan 2x3 (2 lembar)',
+        'Fotokopi Ijazah (2 lembar)',
+        'Fotokopi dan Asli Surat Keterangan Lulus (1 lembar)',
+        'Fotokopi Surat Keterangan Hasil Penilaian Akhir Satuan Pendidikan (SKHPASP) (1 lembar)',
+        'Fotokopi Kartu Identitas Anak (KIA) 1 lembar',
+        'Fotokopi Kartu PKH (Bagi yang memiliki) 1 lembar',
+        'Fotokopi KIP (Bagi yang memiliki) 1 lembar',
+        'Fotokopi Kartu NISN (1 lembar)',
+    ];
+
+    const spmbContacts = [
+        { label: '+62-852-5238-7071', wa: '6285252387071' },
+        { label: '+62-858-2266-4897', wa: '6285822664897' },
+        { label: '+62-858-2247-5778', wa: '6285822475778' },
+    ];
 
     const tracks = [
         {
@@ -673,39 +699,54 @@ export default function PpdbInfo({ settings, primaryMenu }: Props) {
                     </div>
                 ) : (
                     /* STATE 2: PENDAFTARAN SEDANG DIBUKA */
-                    <div>
+                    <div className="space-y-8">
                         {/* Header Banner */}
-                        <div className="bg-white rounded-xl border border-line p-6 sm:p-10 mb-8 shadow-xs">
+                        <div className="bg-white rounded-xl border border-line p-6 sm:p-10 shadow-xs">
                             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6 mb-6">
                                 <div>
                                     <span className="text-xs font-mono uppercase tracking-wider text-prussian font-semibold">
-                                        Portal Penerimaan Siswa Baru
+                                        Sistem Penerimaan Murid Baru (SPMB)
                                     </span>
                                     <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink mt-1">
-                                        PPDB Tahun Ajaran {ppdbYear}
+                                        SPMB Tahun Ajaran {ppdbYear}
                                     </h1>
                                     <p className="text-ink-secondary text-sm mt-1">
-                                        {schoolName}
+                                        {schoolName} • Pendidikan Berkualitas, Gratis Biaya Pendaftaran
                                     </p>
                                 </div>
 
-                                <div>
+                                <div className="flex items-center gap-2">
                                     <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-status-published-bg text-status-published font-bold text-xs border border-status-published/20">
                                         <span className="w-2.5 h-2.5 rounded-full bg-status-published animate-pulse" />
                                         Pendaftaran Sedang Dibuka
+                                    </span>
+                                    <span className="inline-flex items-center px-3 py-1.5 rounded bg-red-600 text-white font-bold text-xs">
+                                        GRATIS
                                     </span>
                                 </div>
                             </div>
 
                             <div className="flex flex-wrap items-center gap-4">
+                                {portalUrl && (
+                                    <a
+                                        href={portalUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-2 px-6 py-3 rounded bg-terracotta hover:bg-terracotta-hover text-white text-sm font-bold transition-colors shadow-xs"
+                                    >
+                                        <span>Daftar Melalui Portal Resmi</span>
+                                        <ArrowTopRightOnSquareIcon className="w-4 h-4" />
+                                    </a>
+                                )}
+
                                 <a
-                                    href={portalUrl}
+                                    href={waUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-2 px-6 py-3 rounded bg-terracotta hover:bg-terracotta-hover text-white text-sm font-bold transition-colors shadow-xs"
+                                    className="inline-flex items-center gap-2 px-6 py-3 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors shadow-xs"
                                 >
-                                    <span>Daftar Melalui Portal Resmi</span>
-                                    <ArrowTopRightOnSquareIcon className="w-4 h-4" />
+                                    <ChatBubbleLeftRightIcon className="w-4 h-4" />
+                                    <span>Hubungi Panitia SPMB</span>
                                 </a>
 
                                 {brochureUrl && brochureUrl !== '#' && (
@@ -716,62 +757,91 @@ export default function PpdbInfo({ settings, primaryMenu }: Props) {
                                         className="inline-flex items-center gap-2 px-5 py-3 rounded border border-line text-ink hover:bg-canvas-subtle text-sm font-semibold transition-colors"
                                     >
                                         <ArrowDownTrayIcon className="w-4 h-4 text-ink-muted" />
-                                        <span>Unduh Brosur Petunjuk Teknis (PDF)</span>
+                                        <span>Unduh Brosur Informasi SPMB (PDF)</span>
                                     </a>
                                 )}
                             </div>
                         </div>
 
-                        {/* 4 Jalur Pendaftaran */}
-                        <div className="mb-10">
-                            <h2 className="font-serif text-2xl font-bold text-ink mb-2">
-                                Pilihan Jalur Masuk PPDB
-                            </h2>
-                            <p className="text-sm text-ink-secondary mb-6">
-                                Pilihlah salah satu jalur yang sesuai dengan kondisi domisili atau prestasi calon peserta didik.
-                            </p>
+                        {/* Jadwal & Alur Pendaftaran + Persyaratan Pendaftaran Resmi */}
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <div className="lg:col-span-5 bg-white rounded-xl border border-line p-6 shadow-xs space-y-4">
+                                <div>
+                                    <h2 className="font-serif text-xl font-bold text-ink">
+                                        Jadwal & Alur Pendaftaran
+                                    </h2>
+                                    <p className="text-xs text-ink-secondary mt-1">
+                                        Pendaftaran ditutup lebih cepat jika kuota terpenuhi.
+                                    </p>
+                                </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                {tracks.map((track, i) => (
-                                    <div
-                                        key={i}
-                                        className="bg-white rounded-xl border border-line p-6 flex flex-col justify-between shadow-xs"
-                                    >
-                                        <div>
-                                            <h3 className="font-serif font-bold text-lg text-ink">
-                                                {track.title}
-                                            </h3>
-                                            <p className="text-xs sm:text-sm text-ink-secondary mt-2 leading-relaxed">
-                                                {track.desc}
-                                            </p>
-                                        </div>
-
-                                        <div className="mt-4 pt-4 border-t border-line/60">
-                                            <span className="text-xs font-semibold text-prussian block mb-2">
-                                                Persyaratan Dokumen:
+                                <div className="space-y-3">
+                                    {spmbSchedule.map((item) => (
+                                        <div
+                                            key={item.label}
+                                            className="p-3.5 rounded-lg border border-line bg-canvas-subtle/50 flex items-center justify-between gap-3"
+                                        >
+                                            <span className="text-xs font-semibold text-ink-secondary">
+                                                {item.label}
                                             </span>
-                                            <ul className="space-y-1.5 text-xs text-ink-muted">
-                                                {track.reqs.map((req, rIdx) => (
-                                                    <li key={rIdx} className="flex items-center gap-2">
-                                                        <CheckCircleIcon className="w-4 h-4 text-status-published shrink-0" />
-                                                        <span>{req}</span>
-                                                    </li>
-                                                ))}
-                                            </ul>
+                                            <span className="text-xs font-mono font-bold text-prussian">
+                                                {item.value}
+                                            </span>
                                         </div>
+                                    ))}
+                                </div>
+
+                                <div className="pt-2 border-t border-line/60">
+                                    <h3 className="text-xs font-semibold uppercase tracking-wider text-prussian mb-2">
+                                        Narahubung Panitia SPMB
+                                    </h3>
+                                    <div className="flex flex-wrap gap-2">
+                                        {spmbContacts.map((c) => (
+                                            <a
+                                                key={c.wa}
+                                                href={`https://wa.me/${c.wa}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-mono font-semibold transition-colors"
+                                            >
+                                                <ChatBubbleLeftRightIcon className="w-3.5 h-3.5" />
+                                                <span>{c.label}</span>
+                                            </a>
+                                        ))}
                                     </div>
-                                ))}
+                                </div>
+                            </div>
+
+                            <div className="lg:col-span-7 bg-white rounded-xl border border-line p-6 shadow-xs">
+                                <h2 className="font-serif text-xl font-bold text-ink mb-1">
+                                    Persyaratan Pendaftaran
+                                </h2>
+                                <p className="text-xs text-ink-secondary mb-4">
+                                    Berkas wajib yang disiapkan calon murid baru saat mendaftar ke sekolah:
+                                </p>
+
+                                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-ink-secondary">
+                                    {spmbRequirements.map((req, idx) => (
+                                        <li
+                                            key={idx}
+                                            className="flex items-start gap-2 p-2.5 rounded border border-line/60 bg-canvas-subtle/30"
+                                        >
+                                            <CheckCircleIcon className="w-4 h-4 text-status-published shrink-0 mt-0.5" />
+                                            <span>{req}</span>
+                                        </li>
+                                    ))}
+                                </ul>
                             </div>
                         </div>
 
-                        {/* Kontak Bantuan PPDB */}
+                        {/* Kontak Bantuan SPMB */}
                         <div className="bg-canvas-subtle rounded-xl border border-line p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                             <div>
                                 <h4 className="font-bold text-sm text-ink">
-                                    Pusat Layanan & Bantuan Teknis PPDB
+                                    Pusat Layanan & Sekretariat SPMB {schoolName}
                                 </h4>
                                 <p className="text-xs text-ink-secondary mt-0.5">
-                                    Mengalami kendala saat pendaftaran daring? Tim Panitia PPDB siap membantu di ruang Tata Usaha.
+                                    Silakan datang ke sekolah pada pukul 08.00 – 12.00 WIB atau hubungi panitia melalui WhatsApp resmi.
                                 </p>
                             </div>
                             <a

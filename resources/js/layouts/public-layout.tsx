@@ -50,11 +50,11 @@ export default function PublicLayout({
 
     const schoolName = settings?.school_name || 'SMP Negeri 5 Sambas';
     const npsn = settings?.npsn || '30100301';
-    const email = settings?.email || 'humas@smpn5sambas.sch.id';
-    const phone = settings?.phone || '(021) 7890-1234';
-    const whatsapp = settings?.whatsapp || '0812-3456-7890';
-    const address = settings?.address || 'Jl. Raya Semberang, Kec. Sambas, Kab. Sambas, Prov. Kalimantan Barat';
-    const accreditation = settings?.accreditation || 'A (Unggul)';
+    const email = settings?.email || 'smpn5sambas@gmail.com';
+    const phone = settings?.phone || '0852-5238-7071';
+    const whatsapp = settings?.whatsapp || '0852-5238-7071';
+    const address = settings?.address || 'Jl. Raya Semberang RT 001 / RW 001, Dusun Semberang I, Desa Sumber Harapan, Kec. Sambas, Kab. Sambas, Prov. Kalimantan Barat 79462';
+    const accreditation = settings?.accreditation || 'A';
     const ppdbIsOpen = settings?.ppdb_is_open === true || settings?.ppdb_is_open === 1 || settings?.ppdb_is_open === '1';
 
     const isItemActive = (targetUrl?: string) => {
@@ -254,7 +254,7 @@ export default function PublicLayout({
                                 isItemActive('/ppdb') ? 'ring-2 ring-terracotta ring-offset-2 ring-offset-white' : ''
                             }`}
                         >
-                            <span>Info PPDB</span>
+                            <span>Info SPMB</span>
                             <span className="w-1.5 h-1.5 xl:w-2 xl:h-2 rounded-full bg-white animate-pulse" />
                         </Link>
                     </div>
@@ -267,7 +267,7 @@ export default function PublicLayout({
                                 isItemActive('/ppdb') ? 'ring-2 ring-terracotta ring-offset-1 ring-offset-white' : ''
                             }`}
                         >
-                            PPDB
+                            SPMB
                         </Link>
                         <button
                             type="button"

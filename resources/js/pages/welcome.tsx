@@ -97,7 +97,7 @@ export default function Welcome({
     const schoolName = settings?.school_name || 'SMP Negeri 5 Sambas';
     const tagline = settings?.school_tagline || 'Berkarakter, Berprestasi, dan Berwawasan Global';
     const speech = settings?.principal_speech || 'Selamat datang di Portal Resmi SMP Negeri 5 Sambas...';
-    const principalName = principal?.name || settings?.principal_name || 'Drs. H. Mulyadi, M.Pd.';
+    const principalName = principal?.name || settings?.principal_name || 'Dr. Kaspullah, S.Ag., M.S.I';
     const principalPosition = principal?.position || 'Kepala Sekolah';
     const principalPhoto = principal?.photo_url || principal?.photo || null;
     const heroBannerImage = settings?.hero_banner_image || null;
@@ -175,7 +175,7 @@ export default function Welcome({
         alternateName: ['SMPN 5 Sambas', 'SMP Negeri 5 Sambas'],
         description:
             settings?.school_description ||
-            `${schoolName} - ${tagline}. Portal informasi resmi, PPDB, warta kegiatan, dan agenda pendidikan.`,
+            `${schoolName} - ${tagline}. Portal informasi resmi, SPMB/PPDB, warta kegiatan, dan agenda pendidikan.`,
         url: typeof window !== 'undefined' ? window.location.origin : undefined,
         logo: settings?.school_logo || undefined,
         image: heroBannerImage || undefined,
@@ -196,9 +196,9 @@ export default function Welcome({
                 title={`${schoolName} - ${tagline}`}
                 description={
                     settings?.school_description ||
-                    `Portal Resmi ${schoolName}, Sambas, Kalimantan Barat. Informasi profil sekolah, penerimaan peserta didik baru (PPDB), prestasi siswa, warta kegiatan, serta agenda pendidikan terkini.`
+                    `Portal Resmi ${schoolName}, Sambas, Kalimantan Barat. Informasi profil sekolah, Sistem Penerimaan Murid Baru (SPMB), prestasi siswa, warta kegiatan, serta agenda pendidikan terkini.`
                 }
-                keywords="SMP Negeri 5 Sambas, SMPN 5 Sambas, sekolah menengah pertama sambas, PPDB SMPN 5 Sambas, sekolah unggul sambas, pendidikan sambas kalbar, prestasi siswa smpn 5 sambas"
+                keywords="SMP Negeri 5 Sambas, SMPN 5 Sambas, sekolah menengah pertama sambas, SPMB SMPN 5 Sambas, PPDB SMPN 5 Sambas, sekolah unggul sambas, pendidikan sambas kalbar, prestasi siswa smpn 5 sambas"
                 ogImage={heroBannerImage}
                 jsonLd={schoolSchema}
             />
@@ -582,14 +582,14 @@ export default function Welcome({
                             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 sm:gap-8">
                                 <div className="space-y-2.5 sm:space-y-3 max-w-2xl">
                                     <span className="inline-block px-2.5 py-1 rounded text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-terracotta-light text-terracotta border border-terracotta/20">
-                                        PPDB Tahun Ajaran {settings?.ppdb_year || '2026/2027'}
+                                        SPMB Tahun Ajaran {settings?.ppdb_year || '2026/2027'} • Gratis
                                     </span>
                                     <h3 className="font-serif text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-ink leading-tight">
                                         Bergabunglah Menjadi Bagian dari Insan Pembelajar Berkarakter
                                     </h3>
                                     <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
-                                        Pendaftaran terbuka melalui 4 jalur: Zonasi, Afirmasi, Prestasi, dan
-                                        Perpindahan Tugas Orang Tua. Pastikan berkas administratif Anda telah lengkap.
+                                        Pendaftaran Sistem Penerimaan Murid Baru (SPMB) Gelombang 1 (22–25 Juni 2026) dan
+                                        Gelombang 2 (30 Juni–2 Juli 2026) pukul 08.00–12.00 WIB. Gratis biaya pendaftaran.
                                     </p>
                                 </div>
 

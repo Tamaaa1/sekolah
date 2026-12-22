@@ -32,9 +32,9 @@ const SUBJECT_PRESETS = [
 export default function Contact({ settings, primaryMenu, formToken }: ContactProps) {
     const schoolName = settings?.school_name || 'SMP Negeri 5 Sambas';
     const address = settings?.address || 'Jl. Raya Semberang, Kec. Sambas, Kab. Sambas, Prov. Kalimantan Barat';
-    const email = settings?.email || 'humas@smpn5sambas.sch.id';
-    const phone = settings?.phone || '(021) 7890-1234';
-    const whatsapp = settings?.whatsapp || '0812-3456-7890';
+    const email = settings?.email || 'smpn5sambas@gmail.com';
+    const phone = settings?.phone || '0852-5238-7071';
+    const whatsapp = settings?.whatsapp || '0852-5238-7071';
 
     const [form, setForm] = useState({
         name: '',
