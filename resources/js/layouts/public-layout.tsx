@@ -42,6 +42,7 @@ export default function PublicLayout({
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [openDropdown, setOpenDropdown] = useState<number | null>(null);
     const [isPageLoading, setIsPageLoading] = useState(false);
+    const [showMap, setShowMap] = useState(false);
     const page = usePage<{ flash?: { error?: string; success?: string } }>();
     const flash = page.props.flash;
 
@@ -162,8 +163,10 @@ export default function PublicLayout({
                     {/* Brand Logo */}
                     <Link href="/" className="flex items-center gap-2 sm:gap-2.5 xl:gap-3 group shrink-0 mr-2 xl:mr-4">
                         <img
-                            src={settings?.school_logo || '/images/logo.png'}
+                            src={settings?.school_logo || '/images/logo-sm.webp'}
                             alt={schoolName}
+                            width={44}
+                            height={44}
                             className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 object-contain drop-shadow-xs group-hover:scale-105 transition-transform shrink-0"
                         />
                         <div className="font-serif font-bold text-base sm:text-xl lg:text-base xl:text-xl text-ink tracking-tight leading-tight group-hover:text-prussian transition-colors whitespace-nowrap">
@@ -374,8 +377,11 @@ export default function PublicLayout({
                     <div className="md:col-span-5 space-y-4">
                         <div className="flex items-center gap-3">
                             <img
-                                src={settings?.school_logo || '/images/logo.png'}
+                                src={settings?.school_logo || '/images/logo-sm.webp'}
                                 alt={schoolName}
+                                width={40}
+                                height={40}
+                                loading="lazy"
                                 className="w-10 h-10 object-contain drop-shadow-xs"
                             />
                             <div className="font-serif font-bold text-xl text-white">
@@ -457,14 +463,30 @@ export default function PublicLayout({
                         <h4 className="font-serif text-base font-semibold text-white tracking-wide uppercase border-b border-prussian-hover pb-2">
                             Lokasi Sekolah
                         </h4>
-                        <div className="overflow-hidden rounded border border-prussian-hover bg-prussian-hover/30 shadow-xs">
-                            <iframe
-                                title="Peta Lokasi SMP Negeri 5 Sambas"
-                                src="https://maps.google.com/maps?q=1.3881886,109.3615345&hl=id&z=17&t=k&output=embed"
-                                className="w-full h-36 border-0"
-                                loading="lazy"
-                                referrerPolicy="no-referrer-when-downgrade"
-                            />
+                        <div className="overflow-hidden rounded border border-prussian-hover bg-prussian-hover/40 shadow-xs">
+                            {showMap ? (
+                                <iframe
+                                    title="Peta Lokasi SMP Negeri 5 Sambas"
+                                    src="https://maps.google.com/maps?q=1.3881886,109.3615345&hl=id&z=17&t=k&output=embed"
+                                    className="w-full h-36 border-0"
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                />
+                            ) : (
+                                <div className="h-36 px-4 flex flex-col items-center justify-center text-center gap-2">
+                                    <div className="flex items-center gap-1.5 text-xs font-medium text-canvas-subtle">
+                                        <MapPinIcon className="w-4 h-4 text-terracotta shrink-0" />
+                                        <span>Desa Sumber Harapan, Kec. Sambas</span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowMap(true)}
+                                        className="px-3 py-1.5 rounded bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition-colors cursor-pointer"
+                                    >
+                                        Tampilkan Peta Interaktif
+                                    </button>
+                                </div>
+                            )}
                         </div>
                         <a
                             href="https://maps.app.goo.gl/2Rq4d9f46ed5ViU96"

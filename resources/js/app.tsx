@@ -1,10 +1,47 @@
+import { lazy, Suspense, type ComponentProps, type ReactNode } from 'react';
 import { createInertiaApp } from '@inertiajs/react';
-import { Toaster } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
-import AppLayout from '@/layouts/app-layout';
-import AuthLayout from '@/layouts/auth-layout';
-import SettingsLayout from '@/layouts/settings/layout';
+import type AppLayoutType from '@/layouts/app-layout';
+import type AuthLayoutType from '@/layouts/auth-layout';
+
+const LazyAppLayout = lazy(() => import('@/layouts/app-layout'));
+const LazyAuthLayout = lazy(() => import('@/layouts/auth-layout'));
+const LazySettingsLayout = lazy(() => import('@/layouts/settings/layout'));
+const LazyToaster = lazy(() =>
+    import('@/components/ui/sonner').then((module) => ({
+        default: module.Toaster,
+    })),
+);
+
+function DeferredAppLayout({
+    children,
+    ...props
+}: ComponentProps<typeof AppLayoutType>) {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-canvas-admin" />}>
+            <LazyAppLayout {...props}>{children}</LazyAppLayout>
+        </Suspense>
+    );
+}
+
+function DeferredAuthLayout({
+    children,
+    ...props
+}: ComponentProps<typeof AuthLayoutType>) {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-canvas-paper" />}>
+            <LazyAuthLayout {...props}>{children}</LazyAuthLayout>
+        </Suspense>
+    );
+}
+
+function DeferredSettingsLayout({ children }: { children: ReactNode }) {
+    return (
+        <Suspense fallback={<div className="min-h-[320px]" />}>
+            <LazySettingsLayout>{children}</LazySettingsLayout>
+        </Suspense>
+    );
+}
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -17,9 +54,9 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name.startsWith('auth/'):
-                return AuthLayout;
+                return DeferredAuthLayout;
             case name.startsWith('settings/'):
-                return [AppLayout, SettingsLayout];
+                return [DeferredAppLayout, DeferredSettingsLayout];
             default:
                 return null;
         }
@@ -27,10 +64,12 @@ void createInertiaApp({
     strictMode: true,
     withApp(app) {
         return (
-            <TooltipProvider delayDuration={0}>
+            <>
                 {app}
-                <Toaster />
-            </TooltipProvider>
+                <Suspense fallback={null}>
+                    <LazyToaster />
+                </Suspense>
+            </>
         );
     },
     progress: {

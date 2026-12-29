@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { toast } from 'sonner';
 import { ensureRecaptchaLoaded, executeRecaptcha } from '@/lib/recaptcha';
@@ -111,9 +111,9 @@ export default function Welcome({
     const page = usePage<{ errors: Record<string, string>; recaptchaSiteKey?: string }>();
     const errors = page.props.errors || {};
 
-    useEffect(() => {
+    const preloadRecaptcha = () => {
         void ensureRecaptchaLoaded(page.props.recaptchaSiteKey);
-    }, [page.props.recaptchaSiteKey]);
+    };
 
     const handleContactSubmit = async (e: FormEvent) => {
         e.preventDefault();
@@ -214,6 +214,9 @@ export default function Welcome({
                         <img
                             src={heroBannerImage}
                             alt={heroBannerCaption || schoolName}
+                            width={1280}
+                            height={400}
+                            fetchPriority="high"
                             className="absolute inset-0 w-full h-full object-cover"
                         />
 
@@ -292,6 +295,8 @@ export default function Welcome({
                                                 <img
                                                     src={principalPhoto}
                                                     alt={principalName}
+                                                    width={44}
+                                                    height={44}
                                                     loading="lazy"
                                                     className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover object-top border border-stone-300/80 shrink-0 bg-stone-100"
                                                 />
@@ -495,9 +500,9 @@ export default function Welcome({
                                                                     {item.rank}
                                                                 </span>
                                                             </div>
-                                                            <h4 className="font-serif font-bold text-sm text-ink leading-snug truncate">
+                                                            <h3 className="font-serif font-bold text-sm text-ink leading-snug truncate">
                                                                 {item.title}
-                                                            </h4>
+                                                            </h3>
                                                             <p className="text-[11px] text-ink-secondary mt-0.5 truncate">
                                                                 {item.student_name} • {item.competition_name}
                                                             </p>
@@ -556,9 +561,9 @@ export default function Welcome({
                                                             </div>
 
                                                             <div className="flex-1 min-w-0">
-                                                                <h4 className="font-semibold text-xs text-ink leading-snug line-clamp-1">
+                                                                <h3 className="font-semibold text-xs text-ink leading-snug line-clamp-1">
                                                                     {agenda.title}
-                                                                </h4>
+                                                                </h3>
                                                                 {agenda.location && (
                                                                     <p className="text-[10px] text-ink-muted mt-0.5 truncate">
                                                                         Lokasi: {agenda.location}
@@ -653,7 +658,12 @@ export default function Welcome({
                                         </button>
                                     </div>
                                 ) : (
-                                    <form onSubmit={handleContactSubmit} className="space-y-4">
+                                    <form
+                                        onSubmit={handleContactSubmit}
+                                        onFocus={preloadRecaptcha}
+                                        onPointerDown={preloadRecaptcha}
+                                        className="space-y-4"
+                                    >
                                         {/* Honeypot Spam Bot Trap */}
                                         <input
                                             type="text"

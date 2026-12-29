@@ -1,4 +1,4 @@
-import { useEffect, useState, FormEvent } from 'react';
+import { useState, FormEvent } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { ensureRecaptchaLoaded, executeRecaptcha } from '@/lib/recaptcha';
 import PublicLayout from '@/layouts/public-layout';
@@ -50,9 +50,9 @@ export default function Contact({ settings, primaryMenu, formToken }: ContactPro
     const page = usePage<{ errors: Record<string, string>; recaptchaSiteKey?: string }>();
     const errors = page.props.errors || {};
 
-    useEffect(() => {
+    const preloadRecaptcha = () => {
         void ensureRecaptchaLoaded(page.props.recaptchaSiteKey);
-    }, [page.props.recaptchaSiteKey]);
+    };
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
@@ -258,7 +258,12 @@ export default function Contact({ settings, primaryMenu, formToken }: ContactPro
                                 </div>
                             )}
 
-                            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+                            <form
+                                onSubmit={handleSubmit}
+                                onFocus={preloadRecaptcha}
+                                onPointerDown={preloadRecaptcha}
+                                className="mt-6 space-y-5"
+                            >
                                 {/* Anti-bot Honeypot (hidden) */}
                                 <input
                                     type="text"

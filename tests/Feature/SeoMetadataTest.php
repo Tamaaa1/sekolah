@@ -20,6 +20,8 @@ test('public pages render server-side SEO meta tags, Open Graph, canonical, and 
     $home->assertSee('name="twitter:card"', false);
     $home->assertSee('application/ld+json', false);
     $home->assertSee('"@type":"School"', false);
+    $home->assertSee('Sambutan Kepala Sekolah', false);
+    $home->assertSee('/images/logo-sm.webp', false);
 
     $ppdb = $this->get('/ppdb');
     $ppdb->assertOk();
@@ -41,6 +43,10 @@ test('non-form public pages omit eager recaptcha script while article pages rend
     ]);
 
     config(['services.recaptcha.site_key' => 'test-site-key']);
+
+    $home = $this->get('/');
+    $home->assertOk();
+    $home->assertDontSee('google.com/recaptcha/api.js', false);
 
     $berita = $this->get('/berita');
     $berita->assertOk();

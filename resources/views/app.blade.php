@@ -1,10 +1,9 @@
 @php
     $seoData = $seo ?? \App\Support\SeoMetadata::defaultForRequest($page['props']['settings'] ?? []);
-    $isFormRoute = request()->is('/', 'kontak', 'login', 'forgot-password', 'reset-password*');
     $isAdminRoute = request()->is('admin', 'admin/*', 'dashboard', 'settings', 'settings/*', 'user/*');
     $fontsHref = $isAdminRoute
         ? 'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=JetBrains+Mono:wght@400..600&display=swap'
-        : 'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap';
+        : 'https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap';
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'light') == 'dark'])>
@@ -92,11 +91,6 @@
         <link rel="icon" href="/images/logo.png" type="image/png">
         <link rel="apple-touch-icon" href="/images/logo.png">
 
-        {{-- Google reCAPTCHA v3 hanya dimuat awal pada rute formulir publik & login --}}
-        @if(config('services.recaptcha.site_key') && $isFormRoute)
-            <script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}" async defer></script>
-        @endif
-
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>
@@ -104,6 +98,15 @@
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
-        <x-inertia::app />
+        @php
+            $ssrState = app(\Inertia\Ssr\SsrState::class);
+            $ssrResponse = $ssrState->dispatch();
+            $pagePayload = $ssrState->page ?? ($page ?? []);
+        @endphp
+        @if($ssrResponse)
+            {!! $ssrResponse->body !!}
+        @else
+            <script data-page="app" type="application/json">{!! json_encode($pagePayload, JSON_HEX_TAG) !!}</script><div id="app">@if(($pagePayload['component'] ?? '') === 'welcome')@include('partials.welcome-shell', ['props' => $pagePayload['props'] ?? []])@endif</div>
+        @endif
     </body>
 </html>

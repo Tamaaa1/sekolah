@@ -23,6 +23,17 @@ export default defineConfig({
             formVariants: true,
         }),
     ]),
+    build: {
+        rolldownOptions: {
+            output: {
+                manualChunks(id) {
+                    if (id.includes('@heroicons/react')) {
+                        return 'heroicons';
+                    }
+                },
+            },
+        },
+    },
     server: {
         host: '127.0.0.1',
         hmr: {

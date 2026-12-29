@@ -33,11 +33,14 @@ export default function Login({ status, canResetPassword }: Props) {
     const siteKey = page.props.recaptchaSiteKey;
 
     useEffect(() => {
-        void ensureRecaptchaLoaded(siteKey);
         return () => {
             cleanupRecaptcha();
         };
-    }, [siteKey]);
+    }, []);
+
+    const preloadRecaptcha = () => {
+        void ensureRecaptchaLoaded(siteKey);
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -75,6 +78,8 @@ export default function Login({ status, canResetPassword }: Props) {
 
             <form
                 onSubmit={handleSubmit}
+                onFocus={preloadRecaptcha}
+                onPointerDown={preloadRecaptcha}
                 className="flex flex-col gap-6"
             >
                 <div className="space-y-5">
